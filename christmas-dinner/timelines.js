@@ -24,8 +24,49 @@
   let addItemsCheckedIds = new Set();
 
   document.addEventListener('DOMContentLoaded', () => {
+    setupBulbGlows();
     loadAll();
   });
+
+  // Exact glass centers + colors picked by sampling assets/lights-timelines.png
+  // (1400x203 native) so each glow sits on its real bulb instead of guessing.
+  const BULB_SPECS = [
+    { x: 74, y: 101, color: '90,200,255' },
+    { x: 216, y: 99, color: '255,225,90' },
+    { x: 354, y: 96, color: '100,220,140' },
+    { x: 483, y: 98, color: '255,90,90' },
+    { x: 626, y: 98, color: '90,200,255' },
+    { x: 769, y: 119, color: '255,225,90' },
+    { x: 909, y: 107, color: '100,220,140' },
+    { x: 1031, y: 91, color: '255,90,90' },
+    { x: 1174, y: 90, color: '90,200,255' },
+    { x: 1318, y: 83, color: '255,225,90' }
+  ];
+  const BULB_IMG_NATIVE_W = 1400;
+  const BULB_IMG_NATIVE_H = 203;
+  const BULB_DIAMETER_NATIVE = 90;
+
+  function setupBulbGlows() {
+    const img = document.getElementById('tl-lights-img');
+    const wrap = document.getElementById('tl-lights-wrap');
+    const glowLayer = document.getElementById('tl-bulb-glows');
+    if (!img || !wrap || !glowLayer) return;
+
+    function layout() {
+      const scale = wrap.getBoundingClientRect().width / BULB_IMG_NATIVE_W;
+      wrap.style.height = (BULB_IMG_NATIVE_H * scale) + 'px';
+      glowLayer.innerHTML = BULB_SPECS.map((b, i) => {
+        const size = BULB_DIAMETER_NATIVE * scale;
+        const dur = (1.6 + (i % 4) * 0.55).toFixed(2);
+        const delay = (-(i % 4) * 0.43).toFixed(2);
+        return `<span class="bulb-glow" style="left:${b.x * scale}px;top:${b.y * scale}px;width:${size}px;height:${size}px;background:radial-gradient(closest-side, rgba(${b.color},.85), rgba(${b.color},.25) 55%, transparent);animation-duration:${dur}s;animation-delay:${delay}s"></span>`;
+      }).join('');
+    }
+
+    if (img.complete) layout();
+    else img.addEventListener('load', layout);
+    window.addEventListener('resize', layout);
+  }
 
   async function loadAll() {
     if (!supabase) {
