@@ -9,13 +9,87 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="placeholder-wrap">
-  <div class="placeholder-card">
-    <div class="emoji">📅</div>
-    <h1>Timelines</h1>
-    <p>Checklist and run-of-show timelines, drag-reorder, and print — lands here in Phase 5.</p>
-    <a href="index.html">← Back to Home</a>
+
+<div class="page">
+  <aside class="sidebar">
+    <div class="brand">Christmas<br>Dinner</div>
+    <div class="brand-sub">Friday · Dec 25</div>
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="dishes.html" class="nav-link">Dishes</a>
+    <a href="shopping.html" class="nav-link">Shopping</a>
+    <a href="timelines.html" class="nav-link active">Timelines</a>
+    <img src="assets/tree.png" alt="" class="tree-img-small">
+  </aside>
+
+  <main class="main timelines-main">
+    <div id="tl-bulbs" class="tl-bulbs"></div>
+
+    <div class="tl-header">
+      <h1>Timelines</h1>
+      <button class="add-dashed-btn" onclick="openNewTimelineModal()">+ New timeline</button>
+    </div>
+
+    <div class="tl-layout">
+      <div id="tl-list" class="tl-list"></div>
+      <div id="tl-detail" class="tl-detail"></div>
+    </div>
+  </main>
+</div>
+
+<!-- New timeline popup -->
+<div class="modal-overlay" id="new-timeline-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeNewTimelineModal()">✕</button>
+    <h3>New timeline</h3>
+    <div class="modal-field">
+      <label>Name</label>
+      <input type="text" id="nt-name" placeholder="e.g. Wed night prep">
+    </div>
+    <div class="modal-field">
+      <label>Type</label>
+      <div class="pill-row">
+        <button class="pill-btn active" id="nt-type-shopping" onclick="setNewTimelineType('shopping')">🛒 Shopping</button>
+        <button class="pill-btn" id="nt-type-prep" onclick="setNewTimelineType('prep')">🔪 Prep</button>
+        <button class="pill-btn" id="nt-type-cooking" onclick="setNewTimelineType('cooking')">🔥 Cooking</button>
+      </div>
+    </div>
+    <div class="modal-field">
+      <label>Style</label>
+      <div class="pill-row">
+        <button class="pill-btn active" id="nt-style-checklist" onclick="setNewTimelineStyle('checklist')">Checklist</button>
+        <button class="pill-btn" id="nt-style-runofshow" onclick="setNewTimelineStyle('runofshow')">Run of show</button>
+      </div>
+    </div>
+    <div class="modal-field">
+      <label>Day (optional)</label>
+      <input type="date" id="nt-day">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeNewTimelineModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitNewTimeline()">Create</button>
+    </div>
   </div>
 </div>
+
+<!-- Add tasks/ingredients to timeline popup -->
+<div class="modal-overlay" id="add-items-overlay">
+  <div class="modal modal-wide">
+    <button class="modal-close" onclick="closeAddItemsModal()">✕</button>
+    <h3>Add to this timeline</h3>
+    <input type="text" id="add-items-search" class="modal-search" placeholder="Search…" oninput="renderAddItemsList()">
+    <div id="add-items-list" class="dyn-list add-items-list"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeAddItemsModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitAddItems()">Add selected</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script src="config.js"></script>
+<script src="timelines.js"></script>
 </body>
 </html>
