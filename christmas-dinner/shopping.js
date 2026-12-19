@@ -85,7 +85,7 @@
       const byDish = new Map();
       ingredients.forEach(i => {
         const key = i.dishes ? i.dishes.id : '__none__';
-        const label = i.dishes ? `${i.dishes.emoji} ${i.dishes.name}` : '✨ No dish';
+        const label = i.dishes ? `${i.dishes.emoji} ${i.dishes.name}` : '✨ Extras';
         if (!byDish.has(key)) byDish.set(key, { key, label, items: [] });
         byDish.get(key).items.push(i);
       });
