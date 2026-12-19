@@ -242,8 +242,8 @@ body {
 .shop-gifts-img { position: absolute; right: 24px; bottom: 14px; width: 300px; filter: drop-shadow(0 10px 18px rgba(60,30,10,0.18)); pointer-events: none; z-index: 0; }
 
 /* ---------- Timelines (Phase 5) ---------- */
-.timelines-main { position: relative; padding-top: 86px !important; overflow: hidden; }
-.tl-bulbs { position: absolute; top: 0; left: 0; width: 100%; height: 90px; pointer-events: none; z-index: 0; }
+.timelines-main { position: relative; padding: 150px 48px 28px; min-height: 100vh; overflow: hidden; }
+.tl-bulbs { position: absolute; top: 0; left: 0; width: 100%; height: 150px; pointer-events: none; z-index: 0; }
 @keyframes bulbglow { 0%, 100% { opacity: .35; } 45% { opacity: 1; } 60% { opacity: .7; } }
 .bulb { position: absolute; width: 44px; height: 44px; border-radius: 50%; animation: bulbglow ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .bulb { animation: none; opacity: .75; } }
