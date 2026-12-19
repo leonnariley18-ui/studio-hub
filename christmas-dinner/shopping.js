@@ -85,7 +85,7 @@
       const byDish = new Map();
       ingredients.forEach(i => {
         const key = i.dishes ? i.dishes.id : '__none__';
-        const label = i.dishes ? `${i.dishes.emoji} ${i.dishes.name}` : 'Unknown dish';
+        const label = i.dishes ? `${i.dishes.emoji} ${i.dishes.name}` : '✨ No dish';
         if (!byDish.has(key)) byDish.set(key, { key, label, items: [] });
         byDish.get(key).items.push(i);
       });
@@ -111,6 +111,29 @@
       `;
     }).join('')}</div>`;
   }
+
+  window.addLooseIngredient = async function (evt) {
+    evt.preventDefault();
+    if (!supabase) {
+      showToast('Not connected to Supabase.');
+      return false;
+    }
+    const nameEl = document.getElementById('add-loose-name');
+    const amountEl = document.getElementById('add-loose-amount');
+    const name = nameEl.value.trim();
+    if (!name) return false;
+    const { error } = await supabase
+      .from('ingredients')
+      .insert({ dish_id: null, name, amount: amountEl.value.trim() || null });
+    if (error) {
+      showToast('Could not add item: ' + error.message);
+      return false;
+    }
+    nameEl.value = '';
+    amountEl.value = '';
+    await loadIngredients();
+    return false;
+  };
 
   window.toggleBought = async function (id, bought) {
     if (!supabase) return showToast('Not connected to Supabase.');

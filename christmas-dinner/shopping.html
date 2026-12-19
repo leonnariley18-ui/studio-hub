@@ -42,6 +42,12 @@
       </div>
     </div>
 
+    <form id="add-loose-form" class="add-loose-form" onsubmit="return addLooseIngredient(event)">
+      <input type="text" id="add-loose-name" placeholder="Add an item not tied to any dish…" required>
+      <input type="text" id="add-loose-amount" placeholder="Amount (optional)" class="add-loose-amount">
+      <button type="submit" class="add-loose-btn">+ Add</button>
+    </form>
+
     <div id="shop-groups" class="shop-groups"></div>
 
     <img src="assets/gifts.png" alt="" class="shop-gifts-img">
