@@ -392,9 +392,10 @@
         <span class="ros-step">${escapeHtml(name)}</span>
         <input type="text" class="ros-time" placeholder="Time" value="${escapeHtml(it.time || '')}" onchange="setItemField('${it.id}','time', this.value)">
         <input type="text" class="ros-duration" placeholder="How long" value="${escapeHtml(it.duration || '')}" onchange="setItemField('${it.id}','duration', this.value)">
-        <select class="ros-place" onchange="setItemField('${it.id}','place_id', this.value || null)">
+        <select class="ros-place" onchange="handlePlaceSelect('${it.id}', this)">
           <option value="">Where?</option>
           ${places.map(p => `<option value="${p.id}" ${it.place_id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+          <option value="__new__">+ Add new place…</option>
         </select>
       </div>
     `;
@@ -404,6 +405,37 @@
     if (!supabase) return showToast('Not connected to Supabase.');
     const { error } = await supabase.from('timeline_items').update({ [field]: value }).eq('id', itemId);
     if (error) return showToast('Could not update: ' + error.message);
+    await loadAll();
+  };
+
+  let newPlaceForItemId = null;
+  window.handlePlaceSelect = function (itemId, selectEl) {
+    if (selectEl.value === '__new__') {
+      selectEl.value = ''; // don't leave "+ Add new place…" showing while the modal is open
+      openNewPlaceModal(itemId);
+      return;
+    }
+    window.setItemField(itemId, 'place_id', selectEl.value || null);
+  };
+
+  window.openNewPlaceModal = function (itemId) {
+    newPlaceForItemId = itemId;
+    document.getElementById('np-name').value = '';
+    document.getElementById('new-place-overlay').classList.add('open');
+  };
+  window.closeNewPlaceModal = function () {
+    document.getElementById('new-place-overlay').classList.remove('open');
+  };
+  window.submitNewPlace = async function () {
+    if (!supabase) return showToast('Not connected to Supabase.');
+    const name = document.getElementById('np-name').value.trim();
+    if (!name) return showToast('Give this place a name.');
+    const { data, error } = await supabase.from('places').insert({ name }).select().single();
+    if (error) return showToast('Could not add place: ' + error.message);
+    if (newPlaceForItemId) {
+      await supabase.from('timeline_items').update({ place_id: data.id }).eq('id', newPlaceForItemId);
+    }
+    closeNewPlaceModal();
     await loadAll();
   };
 

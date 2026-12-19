@@ -88,6 +88,22 @@
   </div>
 </div>
 
+<!-- New place popup -->
+<div class="modal-overlay" id="new-place-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeNewPlaceModal()">✕</button>
+    <h3>New place</h3>
+    <div class="modal-field">
+      <label>Name</label>
+      <input type="text" id="np-name" placeholder="e.g. Grill">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeNewPlaceModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitNewPlace()">Add</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
