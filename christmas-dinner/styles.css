@@ -131,7 +131,7 @@ body {
 .placeholder-card a:hover { text-decoration: underline; }
 
 /* ---------- Dish page ---------- */
-.tree-img-small { margin: auto 0 20px; width: 180px; align-self: center; }
+.tree-img-small { margin: auto 0 20px; width: 258px; align-self: center; }
 
 .dish-main { padding: 0; }
 .garland-dish-img { position: absolute; top: 6px; left: 0; width: 100%; pointer-events: none; }
