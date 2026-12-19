@@ -59,11 +59,11 @@ create table if not exists xmas_dinner.timelines (
   created_at timestamptz not null default now()
 );
 
--- ---------- Ingredients ----------
+-- ---------- Ingredients (dish_id null = a loose item not tied to any dish) ----------
 
 create table if not exists xmas_dinner.ingredients (
   id uuid primary key default gen_random_uuid(),
-  dish_id uuid not null references xmas_dinner.dishes(id) on delete cascade,
+  dish_id uuid references xmas_dinner.dishes(id) on delete cascade,
   name text not null,
   amount text,
   store_id uuid references xmas_dinner.stores(id) on delete set null,
@@ -71,6 +71,8 @@ create table if not exists xmas_dinner.ingredients (
   timeline_id uuid references xmas_dinner.timelines(id) on delete set null,
   sort_order int not null default 0
 );
+
+alter table xmas_dinner.ingredients alter column dish_id drop not null;
 
 -- ---------- Tasks (dish_id null = a loose task not tied to any dish) ----------
 
