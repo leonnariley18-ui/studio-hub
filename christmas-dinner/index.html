@@ -10,18 +10,55 @@
 </head>
 <body>
 
-<div class="scaffold-card">
-  <div class="scaffold-eyebrow">Phase 1 — foundation check</div>
-  <h1>Christmas Dinner Planner</h1>
-  <p class="scaffold-sub">Confirming the <code>xmas_dinner</code> schema is reachable before any real screens get built.</p>
+<div class="page">
+  <aside class="sidebar">
+    <div class="brand">Christmas<br>Dinner</div>
+    <div class="brand-sub">Friday · Dec 25</div>
+    <a href="index.html" class="nav-link active">Home</a>
+    <a href="dishes.html" class="nav-link">Dishes</a>
+    <a href="shopping.html" class="nav-link">Shopping</a>
+    <a href="timelines.html" class="nav-link">Timelines</a>
+    <div class="tree-wrap">
+      <div class="tree-glow"></div>
+      <img src="assets/tree.png" alt="" class="tree-img">
+      <div id="tree-sparks"></div>
+    </div>
+  </aside>
 
-  <div id="status" class="status-line">Connecting…</div>
+  <main class="main">
+    <img src="assets/garland-home.png" alt="" class="garland-img">
+    <div id="garland-glints"></div>
 
-  <div id="dish-list" class="dish-grid"></div>
+    <div class="main-grid">
+      <div class="menu-col">
+        <div class="greeting-block">
+          <div class="script-line">Welcome home, Leonna</div>
+          <h1 id="sleeps-headline">Loading…</h1>
+          <div class="stats-line" id="stats-line"></div>
+        </div>
+        <section class="menu-section">
+          <h2>The menu</h2>
+          <div id="dish-grid" class="dish-grid"></div>
+        </section>
+      </div>
 
-  <button id="write-test-btn" class="write-test-btn" onclick="runWriteTest()" style="display:none;">Run write test (toggles a goal, then reverts it)</button>
-  <div id="write-result" class="status-line"></div>
+      <div class="fireplace-col">
+        <div class="fireplace-scene">
+          <img src="assets/fireplace.png" alt="" class="fireplace-img">
+          <div class="flame-glow flame-a"></div>
+          <div class="flame-glow flame-b"></div>
+          <div class="flame-glow flame-c"></div>
+        </div>
+        <div class="ready-card">
+          <h2>Ready to do</h2>
+          <div id="ready-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
 </div>
+
+<div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
