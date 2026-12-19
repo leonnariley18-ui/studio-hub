@@ -3,19 +3,75 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dishes — Christmas Dinner</title>
+<title>Dish — Christmas Dinner</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="placeholder-wrap">
-  <div class="placeholder-card">
-    <div class="emoji">🍽️</div>
-    <h1>Dish page</h1>
-    <p>Ingredients, tasks, the goal card, and locking logic land here in Phase 3.</p>
-    <a href="index.html">← Back to Home</a>
+
+<div class="page">
+  <aside class="sidebar">
+    <div class="brand">Christmas<br>Dinner</div>
+    <div class="brand-sub">Friday · Dec 25</div>
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="dishes.html" class="nav-link active">Dishes</a>
+    <a href="shopping.html" class="nav-link">Shopping</a>
+    <a href="timelines.html" class="nav-link">Timelines</a>
+    <img src="assets/tree.png" alt="" class="tree-img-small">
+  </aside>
+
+  <main class="main dish-main">
+    <img src="assets/garland-dish.png" alt="" class="garland-dish-img">
+
+    <div id="dish-header" class="dish-header"></div>
+
+    <div class="dish-body" id="dish-body" style="display:none;">
+      <section class="dish-section">
+        <h2>Ingredients</h2>
+        <div id="ingredient-list" class="dyn-list"></div>
+        <button class="add-dashed-btn" onclick="toggleAddIngredient()">+ Add ingredient</button>
+        <div id="add-ingredient-row" class="add-row" style="display:none;">
+          <input type="text" id="new-ingredient-name" placeholder="Ingredient name">
+          <input type="text" id="new-ingredient-amount" placeholder="Amount (optional)">
+          <select id="new-ingredient-store"><option value="">No store</option></select>
+          <button class="btn-primary" onclick="submitIngredient()">Add</button>
+        </div>
+      </section>
+
+      <section class="dish-section">
+        <h2>Tasks</h2>
+        <div id="task-list" class="dyn-list"></div>
+        <button class="add-dashed-btn" onclick="toggleAddTask()">+ Add task</button>
+        <div id="add-task-row" class="add-row" style="display:none;">
+          <input type="text" id="new-task-name" placeholder="Task name">
+          <button class="btn-primary" onclick="submitTask()">Add</button>
+        </div>
+
+        <div id="goal-card" class="goal-card-wrap"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Waits-for picker -->
+<div class="modal-overlay" id="waits-modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeWaitsModal()">✕</button>
+    <h3 id="waits-modal-title">Waits for</h3>
+    <p class="modal-hint">Pick which ingredients/tasks on this dish must be done first.</p>
+    <div id="waits-picker-list" class="dyn-list"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeWaitsModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveWaitsFor()">Save</button>
+    </div>
   </div>
 </div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="dish.js"></script>
 </body>
 </html>
