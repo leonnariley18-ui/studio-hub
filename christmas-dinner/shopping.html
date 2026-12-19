@@ -9,13 +9,49 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="placeholder-wrap">
-  <div class="placeholder-card">
-    <div class="emoji">🛒</div>
-    <h1>Shopping</h1>
-    <p>Every ingredient, grouped by dish/store/none, with print — lands here in Phase 4.</p>
-    <a href="index.html">← Back to Home</a>
-  </div>
+
+<div class="page">
+  <aside class="sidebar">
+    <div class="brand">Christmas<br>Dinner</div>
+    <div class="brand-sub">Friday · Dec 25</div>
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="dishes.html" class="nav-link">Dishes</a>
+    <a href="shopping.html" class="nav-link active">Shopping</a>
+    <a href="timelines.html" class="nav-link">Timelines</a>
+    <img src="assets/tree.png" alt="" class="tree-img-small">
+  </aside>
+
+  <main class="main shopping-main">
+    <div class="shop-ornaments">
+      <div class="bop bop-a"><div class="ornament-string"></div><img src="assets/ornament-stripe.png" alt=""></div>
+      <div class="bop bop-b"><div class="ornament-string ornament-string-tall"></div><img src="assets/ornament-swirl.png" alt=""></div>
+      <div class="bop bop-c"><div class="ornament-string"></div><img src="assets/ornament-gold.png" alt=""></div>
+      <div id="shop-sparks"></div>
+    </div>
+
+    <div class="shop-header">
+      <div class="shop-title-col">
+        <h1>Shopping</h1>
+        <div class="shop-stat"><b id="shop-bought-count">0</b> / <span id="shop-total-count">0</span> bought</div>
+      </div>
+      <div class="group-by-row">
+        Group by
+        <button class="group-btn" id="group-dish" onclick="setGroupBy('dish')">Dish</button>
+        <button class="group-btn" id="group-store" onclick="setGroupBy('store')">Store</button>
+        <button class="group-btn" id="group-none" onclick="setGroupBy('none')">None</button>
+      </div>
+    </div>
+
+    <div id="shop-groups" class="shop-groups"></div>
+
+    <img src="assets/gifts.png" alt="" class="shop-gifts-img">
+  </main>
 </div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="shopping.js"></script>
 </body>
 </html>
