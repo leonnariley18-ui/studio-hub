@@ -1,0 +1,116 @@
+:root {
+  --pine: #1F3F36;
+  --sage: #A9C4B8;
+  --cream: #F4EBDD;
+  --card: #FBF5EA;
+  --border: #E6D6BC;
+  --terracotta: #A8452F;
+  --gold: #C9A961;
+  --text: #33261D;
+  --muted: #8A6A4F;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--cream);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.scaffold-card {
+  width: 100%;
+  max-width: 640px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 32px 36px;
+  box-shadow: 0 20px 50px rgba(40, 25, 10, 0.1);
+}
+
+.scaffold-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+h1 {
+  font-family: Fraunces, serif;
+  font-weight: 500;
+  font-size: 32px;
+  margin: 0 0 8px;
+  color: var(--pine);
+}
+
+.scaffold-sub {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0 0 20px;
+}
+
+.scaffold-sub code {
+  background: rgba(150, 120, 80, 0.14);
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+
+.status-line {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+
+.status-line.ok { color: #2F5D50; border-color: #2F5D50; }
+.status-line.error { color: #A8452F; border-color: #A8452F; }
+
+.dish-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.dish-tile {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.dish-tile .emoji { font-size: 18px; }
+.dish-tile .who {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--terracotta);
+}
+
+.write-test-btn {
+  width: 100%;
+  padding: 12px;
+  border: 1.5px dashed var(--gold);
+  background: transparent;
+  border-radius: 10px;
+  color: var(--muted);
+  font: 700 13px 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+.write-test-btn:hover { border-color: var(--terracotta); color: var(--terracotta); }
