@@ -1,0 +1,65 @@
+/* Christmas Dinner Planner — print templates (Phase 6).
+   Clean and elegant, no cozy-town art, no italics, full color. */
+
+#print-root { display: none; }
+
+@media print {
+  @page { size: letter portrait; margin: 0.5in; }
+  body * { visibility: hidden; }
+  #print-root, #print-root * { visibility: visible; }
+  #print-root {
+    display: block;
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    background: #FFFDF8;
+    color: #2A2018;
+    font-family: 'Jost', sans-serif;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-checklist {
+    border: 2px double #C9A961;
+    padding: 36px 40px;
+  }
+  .print-eyebrow {
+    font: 700 11px/1 'Jost', sans-serif;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #A8452F;
+  }
+  .print-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+  .print-title { font-family: 'Cormorant Garamond', serif; font-size: 42px; font-weight: 600; color: #1F3F36; margin: 4px 0 0; }
+  .print-ring { width: 64px; height: 64px; flex: none; }
+
+  .print-section-title {
+    font: 700 13px/1 'Jost', sans-serif;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #A8452F;
+    margin: 20px 0 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #E6D6BC;
+  }
+  .print-row { display: flex; align-items: center; gap: 14px; padding: 7px 0; font-size: 16px; }
+  .print-checkbox { width: 20px; height: 20px; border: 2px solid #2A2018; border-radius: 4px; flex: none; }
+  .print-row-name { flex: 1; }
+  .print-row-note { font-size: 13px; color: #7A6A57; }
+  .print-notes { margin-top: 30px; }
+  .print-notes-label { font: 700 11px 'Jost', sans-serif; letter-spacing: 0.15em; text-transform: uppercase; color: #7A6A57; margin-bottom: 8px; }
+  .print-notes-line { border-bottom: 1px solid #C9B08A; height: 26px; }
+
+  /* Run-of-show template */
+  .print-runofshow {
+    border: 3px solid #1F3F36;
+    padding: 30px 36px;
+  }
+  .print-ros-row { display: grid; grid-template-columns: 90px 28px 1fr; gap: 14px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid #E6D6BC; }
+  .print-ros-time { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 600; color: #1F3F36; }
+  .print-ros-emoji { font-size: 20px; }
+  .print-ros-step { font-size: 16px; font-weight: 600; }
+  .print-ros-meta { font-size: 12px; color: #7A6A57; margin-top: 2px; }
+  .print-ros-owner { color: #C8432E; font-weight: 700; }
+  .print-ros-dinner { font-family: 'Great Vibes', cursive; font-size: 28px; color: #C8432E; }
+}
