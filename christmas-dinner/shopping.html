@@ -40,7 +40,7 @@
         <button class="group-btn" id="group-dish" onclick="setGroupBy('dish')">Dish</button>
         <button class="group-btn" id="group-store" onclick="setGroupBy('store')">Store</button>
         <button class="group-btn" id="group-none" onclick="setGroupBy('none')">None</button>
-        <button class="print-btn" onclick="printShoppingList()">Print</button>
+        <button class="print-btn laptop-only" onclick="printShoppingList()">Print</button>
       </div>
     </div>
 
@@ -55,6 +55,13 @@
     <img src="assets/gifts.png" alt="" class="shop-gifts-img">
   </main>
 </div>
+
+<nav class="phone-tabbar">
+  <a href="index.html" class="tab-link">🏠<span>Home</span></a>
+  <a href="dishes.html" class="tab-link">🍽️<span>Dishes</span></a>
+  <a href="shopping.html" class="tab-link tab-active">🛒<span>Shopping</span></a>
+  <a href="timelines.html" class="tab-link">📅<span>Timelines</span></a>
+</nav>
 
 <div class="toast" id="toast"></div>
 

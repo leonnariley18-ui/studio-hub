@@ -302,3 +302,80 @@ body {
 .pill-btn.active { background: var(--pine); color: var(--cream); border-color: var(--pine); }
 .modal-search { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font: 14px 'DM Sans', sans-serif; margin-bottom: 10px; }
 .add-items-list { max-height: 340px; overflow-y: auto; }
+
+/* ---------- Phone layout (Phase 7) ---------- */
+.phone-tabbar { display: none; }
+
+@media (max-width: 760px) {
+  .page { display: block; }
+  .sidebar { display: none; }
+
+  body { padding-bottom: 76px; } /* room for the fixed tab bar */
+
+  .phone-tabbar {
+    display: flex;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 100;
+    background: var(--pine);
+    border-top: 6px solid transparent;
+    border-image: repeating-linear-gradient(135deg, #C8432E 0 8px, #FFF8EC 8px 16px) 6;
+  }
+  .tab-link {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 4px 8px;
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .tab-link.tab-active { color: var(--gold); }
+
+  /* Garlands/trees scaled down and un-obstructive on phone */
+  .garland-img, .garland-dish-img, .tl-lights-wrap { position: static; width: 100%; margin-bottom: 10px; }
+  /* Their sparkle overlays are positioned in absolute desktop-width px and would
+     overflow a narrow screen, so they're decorative-only and skipped on phone. */
+  #garland-glints, #dish-sparks { display: none; }
+  .main-grid, .dish-main, .shopping-main, .timelines-main { padding-top: 16px !important; }
+  .shop-ornaments { position: static; display: flex; gap: 10px; margin-bottom: 10px; }
+  .bop { position: static !important; }
+  .shop-gifts-img { display: none; }
+
+  /* Home: single column, no tree, fireplace becomes a soft banner behind the greeting */
+  .main-grid { display: block; padding: 16px 16px 24px !important; }
+  .dish-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fireplace-col { margin: 0 0 16px; order: -1; opacity: 0.5; max-height: 140px; overflow: hidden; border-radius: 16px; }
+  .ready-card { position: static !important; margin-top: 16px; }
+
+  /* Dish page: single column */
+  .dish-body { grid-template-columns: 1fr; padding: 16px; }
+
+  /* Shopping: single column groups, wrap the controls instead of overflowing */
+  .shop-groups-grid { grid-template-columns: 1fr; }
+  .shop-header { flex-wrap: wrap; }
+  .group-by-row { flex-wrap: wrap; }
+  .add-loose-form { flex-wrap: wrap; }
+  .add-loose-form input.add-loose-amount { flex: 1 1 100%; }
+
+  /* Timelines: swipeable chip row instead of a vertical sidebar list */
+  .tl-layout { grid-template-columns: 1fr; }
+  .tl-list { flex-direction: row; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .tl-card { flex: 0 0 200px; }
+
+  /* Run-of-show: times/places become read-only on phone, per spec */
+  .ros-time, .ros-duration, .ros-place {
+    pointer-events: none;
+    border: none;
+    background: transparent;
+    color: var(--muted-2);
+  }
+
+  .laptop-only { display: none !important; }
+  .phone-note { display: inline; font-size: 12px; color: var(--muted-2); font-style: normal; }
+}
+
+.phone-note { display: none; }

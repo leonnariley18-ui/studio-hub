@@ -278,7 +278,7 @@
           <div class="group-by-row">
             Group by
             ${groupOptions.map(g => `<button class="group-btn ${groupBy === g ? 'active' : ''}" onclick="setTimelineGroupBy('${tl.id}','${g}')">${g === 'dish' ? 'Dish' : g === 'store' ? 'Store' : 'None'}</button>`).join('')}
-            <button class="print-btn" onclick="printTimelineChecklist('${tl.id}')">Print</button>
+            <button class="print-btn laptop-only" onclick="printTimelineChecklist('${tl.id}')">Print</button>
           </div>
         </div>
         ${groups.map(g => `
@@ -377,8 +377,9 @@
             <h2>${escapeHtml(tl.name)}</h2>
           </div>
           <div class="group-by-row">
-            <button class="group-btn" onclick="sortRunOfShowByTime('${tl.id}')">Sort by time</button>
-            <button class="print-btn" onclick="printTimelineRunOfShow('${tl.id}')">Print</button>
+            <button class="group-btn laptop-only" onclick="sortRunOfShowByTime('${tl.id}')">Sort by time</button>
+            <button class="print-btn laptop-only" onclick="printTimelineRunOfShow('${tl.id}')">Print</button>
+            <span class="phone-note">Edit this on your laptop.</span>
           </div>
         </div>
         <div id="ros-rows" class="ros-rows" data-timeline="${tl.id}">
@@ -403,7 +404,7 @@
     const emoji = r.kind === 'goal' ? r.obj.emoji : (r.kind === 'task' && r.obj.dish_id ? (dishById(r.obj.dish_id) || {}).emoji : null);
     return `
       <div class="ros-row" data-id="${it.id}">
-        <span class="ros-drag">⠿</span>
+        <span class="ros-drag laptop-only">⠿</span>
         <span class="ros-emoji">${emoji || '✨'}</span>
         <span class="ros-step">${escapeHtml(name)}</span>
         <input type="text" class="ros-time" placeholder="Time" value="${escapeHtml(it.time || '')}" onchange="setItemField('${it.id}','time', this.value)">
