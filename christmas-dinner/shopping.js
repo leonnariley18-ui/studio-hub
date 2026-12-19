@@ -1,0 +1,150 @@
+// Christmas Dinner Planner — Shopping page (Phase 4).
+(function () {
+  const cfg = window.XMAS_DINNER_CONFIG;
+  let supabase = null;
+  try {
+    if (window.supabase) {
+      supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+        db: { schema: cfg.schema }
+      });
+    }
+  } catch (e) {
+    console.error('Supabase client failed to initialize:', e);
+  }
+
+  let ingredients = [];
+  let groupBy = 'store'; // matches the mockup's default
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderShopSparks();
+    loadIngredients();
+  });
+
+  async function loadIngredients() {
+    if (!supabase) {
+      document.getElementById('shop-groups').innerHTML = `<div class="dyn-empty">Not connected to Supabase.</div>`;
+      return;
+    }
+    const { data, error } = await supabase
+      .from('ingredients')
+      .select('*, dishes(id, name, emoji), stores(id, name)')
+      .order('name');
+
+    if (error) {
+      document.getElementById('shop-groups').innerHTML = `<div class="dyn-empty">Could not load ingredients: ${escapeHtml(error.message)}</div>`;
+      return;
+    }
+    ingredients = data || [];
+    renderAll();
+  }
+
+  function renderAll() {
+    renderStat();
+    renderGroupButtons();
+    renderGroups();
+  }
+
+  function renderStat() {
+    const bought = ingredients.filter(i => i.bought).length;
+    document.getElementById('shop-bought-count').textContent = bought;
+    document.getElementById('shop-total-count').textContent = ingredients.length;
+  }
+
+  window.setGroupBy = function (g) {
+    groupBy = g;
+    renderGroupButtons();
+    renderGroups();
+  };
+
+  function renderGroupButtons() {
+    ['dish', 'store', 'none'].forEach(g => {
+      document.getElementById('group-' + g).classList.toggle('active', groupBy === g);
+    });
+  }
+
+  function renderGroups() {
+    const el = document.getElementById('shop-groups');
+    if (ingredients.length === 0) {
+      el.innerHTML = `<div class="dyn-empty">No ingredients yet — add some from a dish page.</div>`;
+      return;
+    }
+
+    let groups;
+    if (groupBy === 'none') {
+      groups = [{ key: 'all', label: 'All ingredients', items: ingredients }];
+    } else if (groupBy === 'store') {
+      const byStore = new Map();
+      ingredients.forEach(i => {
+        const key = i.stores ? i.stores.id : '__none__';
+        const label = i.stores ? i.stores.name : 'No store assigned';
+        if (!byStore.has(key)) byStore.set(key, { key, label, items: [] });
+        byStore.get(key).items.push(i);
+      });
+      groups = [...byStore.values()];
+    } else { // dish
+      const byDish = new Map();
+      ingredients.forEach(i => {
+        const key = i.dishes ? i.dishes.id : '__none__';
+        const label = i.dishes ? `${i.dishes.emoji} ${i.dishes.name}` : 'Unknown dish';
+        if (!byDish.has(key)) byDish.set(key, { key, label, items: [] });
+        byDish.get(key).items.push(i);
+      });
+      groups = [...byDish.values()];
+    }
+
+    el.innerHTML = `<div class="shop-groups-grid">${groups.map(g => {
+      const boughtCount = g.items.filter(i => i.bought).length;
+      return `
+        <section class="shop-group">
+          <div class="shop-group-head"><h2>${escapeHtml(g.label)}</h2><span>${boughtCount} of ${g.items.length}</span></div>
+          <div class="dyn-list">
+            ${g.items.map(i => `
+              <label class="dyn-row ${i.bought ? 'is-done' : ''}">
+                <input type="checkbox" ${i.bought ? 'checked' : ''} onchange="toggleBought('${i.id}', this.checked)">
+                <span class="dyn-row-name">${escapeHtml(i.name)}${i.amount ? ` <span class="dyn-row-amount">(${escapeHtml(i.amount)})</span>` : ''}</span>
+                ${groupBy !== 'store' && i.stores ? `<span class="store-tag">${escapeHtml(i.stores.name)}</span>` : ''}
+                ${groupBy !== 'dish' && i.dishes ? `<span class="store-tag">${i.dishes.emoji} ${escapeHtml(i.dishes.name)}</span>` : ''}
+              </label>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }).join('')}</div>`;
+  }
+
+  window.toggleBought = async function (id, bought) {
+    if (!supabase) return showToast('Not connected to Supabase.');
+    const { error } = await supabase.from('ingredients').update({ bought }).eq('id', id);
+    if (error) return showToast('Could not update: ' + error.message);
+    await loadIngredients();
+  };
+
+  // ---------- Decorative sparks (fixed positions, matching the mockup) ----------
+  function renderShopSparks() {
+    const container = document.getElementById('shop-sparks');
+    const sparks = [
+      [150, 60, 8, 1.4, 0], [200, 40, 12, 1.9, -0.37], [230, 95, 16, 2.4, -0.74],
+      [290, 30, 8, 2.9, -1.11], [305, 120, 12, 1.4, -1.48], [355, 70, 16, 1.9, -1.85],
+      [385, 25, 8, 2.4, -0.22], [185, 135, 12, 2.9, -0.59], [330, 150, 16, 1.4, -0.96],
+      [255, 165, 8, 1.9, -1.33]
+    ];
+    container.innerHTML = sparks.map(([x, y, s, d, dl]) =>
+      `<span class="tw" style="left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:radial-gradient(circle,#FFFDF0 0%,#F5D57A 35%,transparent 70%);box-shadow:0 0 10px 2px rgba(245,213,122,.55);animation-duration:${d}s;animation-delay:${dl}s"></span>`
+    ).join('');
+  }
+
+  // ---------- Utilities ----------
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str == null ? '' : String(str);
+    return div.innerHTML;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+})();
