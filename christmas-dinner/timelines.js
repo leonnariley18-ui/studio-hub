@@ -24,7 +24,6 @@
   let addItemsCheckedIds = new Set();
 
   document.addEventListener('DOMContentLoaded', () => {
-    renderBulbs();
     loadAll();
   });
 
@@ -531,22 +530,6 @@
     await loadAll();
   };
 
-  // ---------- Decorative string lights (ported from the mockup's own bulb formula) ----------
-  function renderBulbs() {
-    const container = document.getElementById('tl-bulbs');
-    const colors = ['rgba(90,200,255,.75)', 'rgba(255,235,90,.75)', 'rgba(90,220,130,.75)', 'rgba(255,80,80,.75)'];
-    const n = 10;
-    let html = '';
-    for (let i = 0; i < n; i++) {
-      const x = 27 + i * 116;
-      const y = 40 + Math.sin(i * 1.7) * 12;
-      const color = colors[i % colors.length];
-      const dur = (1.6 + (i % 4) * 0.55).toFixed(2);
-      const delay = (-(i % 4) * 0.43).toFixed(2);
-      html += `<span class="bulb" style="left:${x}px;top:${y}px;background:radial-gradient(closest-side,${color},${color.replace('.75', '.25')} 55%,transparent);animation-duration:${dur}s;animation-delay:${delay}s"></span>`;
-    }
-    container.innerHTML = html;
-  }
 
   // ---------- Utilities ----------
   function escapeHtml(str) {
