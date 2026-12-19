@@ -84,6 +84,8 @@
   function renderHeader() {
     const p = dishProgress();
     document.getElementById('dish-header').innerHTML = `
+      <img src="assets/garland-dish.png" alt="" class="garland-dish-img">
+      <div id="dish-sparks"></div>
       <a href="index.html" class="back-link">‹ The menu</a>
       <div class="dish-header-row">
         <div class="dish-emoji-tile">${dish.emoji}</div>
@@ -105,7 +107,29 @@
         </div>
       </div>
     `;
+    renderDishSparks();
   }
+
+  function seededRandom(seed) {
+    return ((Math.sin(seed) * 43758.5453) % 1 + 1) % 1;
+  }
+
+  function renderDishSparks() {
+    const container = document.getElementById('dish-sparks');
+    if (!container) return;
+    let html = '';
+    for (let i = 0; i < 40; i++) {
+      const r = n => seededRandom(i * 7.1 + n * 33.3);
+      const x = Math.round(10 + i * 30 + r(1) * 12);
+      const y = Math.round(18 + r(2) * 18);
+      const size = 7 + Math.round(r(3) * 5);
+      const dur = (1.3 + r(4) * 1.8).toFixed(1);
+      const delay = (-r(5) * 3).toFixed(1);
+      html += `<span class="tw" style="left:${x}px;top:${y}px;width:${size}px;height:${size}px;background:radial-gradient(circle,#FFFBEA 0%,#F5D57A 35%,transparent 70%);box-shadow:0 0 12px 3px rgba(245,213,122,.6);animation-duration:${dur}s;animation-delay:${delay}s"></span>`;
+    }
+    container.innerHTML = html;
+  }
+
 
   window.editDishName = function () {
     const el = document.getElementById('dish-name');
