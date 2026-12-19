@@ -335,15 +335,18 @@ body {
   }
   .tab-link.tab-active { color: var(--gold); }
 
-  /* Garlands/trees scaled down and un-obstructive on phone */
-  .garland-img, .garland-dish-img, .tl-lights-wrap { position: static; width: 100%; margin-bottom: 10px; }
-  /* Their sparkle overlays are positioned in absolute desktop-width px and would
+  /* Home and Dish keep a scaled-down garland — small, static, cheap.
+     Their sparkle overlays are positioned in absolute desktop-width px and would
      overflow a narrow screen, so they're decorative-only and skipped on phone. */
+  .garland-img, .garland-dish-img { position: static; width: 100%; margin-bottom: 10px; }
   #garland-glints, #dish-sparks { display: none; }
-  .main-grid, .dish-main, .shopping-main, .timelines-main { padding-top: 16px !important; }
-  .shop-ornaments { position: static; display: flex; gap: 10px; margin-bottom: 10px; }
-  .bop { position: static !important; }
-  .shop-gifts-img { display: none; }
+  .main-grid, .dish-main { padding-top: 16px !important; }
+
+  /* Shopping and Timelines are task screens on phone — their decor and animation
+     (bobbing ornaments, gift pile, string lights/flicker) add nothing functional
+     and cost more than they're worth at this size, so they're dropped entirely. */
+  .shopping-main, .timelines-main { padding-top: 16px !important; }
+  .shop-ornaments, .shop-gifts-img, .tl-lights-wrap { display: none; }
 
   /* Home: single column, no tree, fireplace becomes a soft banner behind the greeting */
   .main-grid { display: block; padding: 16px 16px 24px !important; }
