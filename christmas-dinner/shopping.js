@@ -56,10 +56,48 @@
     renderGroups();
   };
 
+  window.printShoppingList = function () {
+    if (ingredients.length === 0) return showToast('No ingredients yet.');
+    const groups = computeGroups().map(g => ({
+      label: g.label,
+      rows: g.items.map(i => ({
+        name: i.name + (i.amount ? ` (${i.amount})` : ''),
+        note: groupBy !== 'store' && i.stores ? i.stores.name : '',
+        done: i.bought
+      }))
+    }));
+    window.XmasPrint.printChecklist({ typeLabel: 'Shopping', title: 'Shopping List', groups });
+  };
+
   function renderGroupButtons() {
     ['dish', 'store', 'none'].forEach(g => {
       document.getElementById('group-' + g).classList.toggle('active', groupBy === g);
     });
+  }
+
+  function computeGroups() {
+    if (groupBy === 'none') {
+      return [{ key: 'all', label: 'All ingredients', items: ingredients }];
+    }
+    if (groupBy === 'store') {
+      const byStore = new Map();
+      ingredients.forEach(i => {
+        const key = i.stores ? i.stores.id : '__none__';
+        const label = i.stores ? i.stores.name : 'No store assigned';
+        if (!byStore.has(key)) byStore.set(key, { key, label, items: [] });
+        byStore.get(key).items.push(i);
+      });
+      return [...byStore.values()];
+    }
+    // dish
+    const byDish = new Map();
+    ingredients.forEach(i => {
+      const key = i.dishes ? i.dishes.id : '__none__';
+      const label = i.dishes ? `${i.dishes.emoji} ${i.dishes.name}` : '✨ Extras';
+      if (!byDish.has(key)) byDish.set(key, { key, label, items: [] });
+      byDish.get(key).items.push(i);
+    });
+    return [...byDish.values()];
   }
 
   function renderGroups() {
@@ -69,28 +107,7 @@
       return;
     }
 
-    let groups;
-    if (groupBy === 'none') {
-      groups = [{ key: 'all', label: 'All ingredients', items: ingredients }];
-    } else if (groupBy === 'store') {
-      const byStore = new Map();
-      ingredients.forEach(i => {
-        const key = i.stores ? i.stores.id : '__none__';
-        const label = i.stores ? i.stores.name : 'No store assigned';
-        if (!byStore.has(key)) byStore.set(key, { key, label, items: [] });
-        byStore.get(key).items.push(i);
-      });
-      groups = [...byStore.values()];
-    } else { // dish
-      const byDish = new Map();
-      ingredients.forEach(i => {
-        const key = i.dishes ? i.dishes.id : '__none__';
-        const label = i.dishes ? `${i.dishes.emoji} ${i.dishes.name}` : '✨ Extras';
-        if (!byDish.has(key)) byDish.set(key, { key, label, items: [] });
-        byDish.get(key).items.push(i);
-      });
-      groups = [...byDish.values()];
-    }
+    const groups = computeGroups();
 
     el.innerHTML = `<div class="shop-groups-grid">${groups.map(g => {
       const boughtCount = g.items.filter(i => i.bought).length;

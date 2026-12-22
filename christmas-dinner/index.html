@@ -14,6 +14,7 @@
   <aside class="sidebar">
     <div class="brand">Christmas<br>Dinner</div>
     <div class="brand-sub">Friday · Dec 25</div>
+    <button class="theme-toggle laptop-only" onclick="toggleTheme()" aria-label="Switch to night">🌙</button>
     <a href="index.html" class="nav-link active">Home</a>
     <a href="dishes.html" class="nav-link">Dishes</a>
     <a href="shopping.html" class="nav-link">Shopping</a>
@@ -32,6 +33,7 @@
     <div class="main-grid">
       <div class="menu-col">
         <div class="greeting-block">
+          <button class="theme-toggle-phone" onclick="toggleTheme()" aria-label="Switch to night">🌙</button>
           <div class="script-line">Welcome home, Leonna</div>
           <h1 id="sleeps-headline">Loading…</h1>
           <div class="stats-line" id="stats-line"></div>
@@ -58,10 +60,18 @@
   </main>
 </div>
 
+<nav class="phone-tabbar">
+  <a href="index.html" class="tab-link tab-active">🏠<span>Home</span></a>
+  <a href="dishes.html" class="tab-link">🍽️<span>Dishes</span></a>
+  <a href="shopping.html" class="tab-link">🛒<span>Shopping</span></a>
+  <a href="timelines.html" class="tab-link">📅<span>Timelines</span></a>
+</nav>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="theme.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

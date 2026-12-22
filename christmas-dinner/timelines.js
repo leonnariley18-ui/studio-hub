@@ -18,6 +18,7 @@
   let ingredients = [];
   let places = [];
   let stores = [];
+  let people = [];
   let items = []; // timeline_items
   let selectedId = null;
   let newTimelineDraft = { type: 'shopping', style: 'checklist' };
@@ -73,16 +74,17 @@
       document.getElementById('tl-list').innerHTML = `<div class="dyn-empty">Not connected to Supabase.</div>`;
       return;
     }
-    const [tl, dh, tk, ing, pl, st, it] = await Promise.all([
+    const [tl, dh, tk, ing, pl, st, pp, it] = await Promise.all([
       supabase.from('timelines').select('*').order('sort_order'),
       supabase.from('dishes').select('*'),
       supabase.from('tasks').select('*'),
       supabase.from('ingredients').select('*'),
       supabase.from('places').select('*').order('name'),
       supabase.from('stores').select('*').order('name'),
+      supabase.from('people').select('*'),
       supabase.from('timeline_items').select('*').order('sort_order')
     ]);
-    const err = tl.error || dh.error || tk.error || ing.error || pl.error || st.error || it.error;
+    const err = tl.error || dh.error || tk.error || ing.error || pl.error || st.error || pp.error || it.error;
     if (err) {
       document.getElementById('tl-list').innerHTML = `<div class="dyn-empty">Could not load timelines: ${escapeHtml(err.message)}</div>`;
       return;
@@ -93,6 +95,7 @@
     ingredients = ing.data || [];
     places = pl.data || [];
     stores = st.data || [];
+    people = pp.data || [];
     items = it.data || [];
     if (!selectedId && timelines.length) selectedId = timelines[0].id;
     renderAll();
@@ -108,6 +111,13 @@
   function taskById(id) { return tasks.find(t => t.id === id) || null; }
   function ingredientById(id) { return ingredients.find(i => i.id === id) || null; }
   function placeById(id) { return places.find(p => p.id === id) || null; }
+  function personById(id) { return people.find(p => p.id === id) || null; }
+  function ownerLabelFor(dishId) {
+    const d = dishId ? dishById(dishId) : null;
+    if (!d || !d.owner_id) return null;
+    const p = personById(d.owner_id);
+    return p && p.name !== 'Me' ? p.name : null;
+  }
 
   function isRefSatisfied(ref) {
     if (ref.type === 'ingredient') {
@@ -218,14 +228,12 @@
     `;
   }
 
-  function renderChecklist(tl, its) {
+  function computeChecklistGroups(tl, its) {
     const groupBy = tl.group_by || 'dish';
-    const groupOptions = tl.type === 'shopping' ? ['dish', 'store', 'none'] : ['dish', 'none'];
-
-    let groups;
     if (groupBy === 'none') {
-      groups = [{ label: null, its }];
-    } else if (groupBy === 'store' && tl.type === 'shopping') {
+      return [{ label: null, its }];
+    }
+    if (groupBy === 'store' && tl.type === 'shopping') {
       const map = new Map();
       its.forEach(it => {
         const ing = resolveRef(it).obj;
@@ -233,26 +241,32 @@
         if (!map.has(key)) map.set(key, { key, its: [] });
         map.get(key).its.push(it);
       });
-      groups = [...map.values()].map(g => {
+      return [...map.values()].map(g => {
         const storeId = g.key === '__none__' ? null : g.key;
         const s = storeId ? stores.find(s => s.id === storeId) : null;
         return { label: s ? s.name : 'No store assigned', its: g.its };
       });
-    } else { // dish
-      const map = new Map();
-      its.forEach(it => {
-        const r = resolveRef(it);
-        const dishId = r.obj ? r.obj.dish_id : null;
-        const key = dishId || '__none__';
-        if (!map.has(key)) map.set(key, { key, its: [] });
-        map.get(key).its.push(it);
-      });
-      groups = [...map.values()].map(g => {
-        const dishId = g.key === '__none__' ? null : g.key;
-        const d = dishId ? dishById(dishId) : null;
-        return { label: d ? `${d.emoji} ${d.name}` : '✨ Extras', its: g.its };
-      });
     }
+    // dish
+    const map = new Map();
+    its.forEach(it => {
+      const r = resolveRef(it);
+      const dishId = r.obj ? r.obj.dish_id : null;
+      const key = dishId || '__none__';
+      if (!map.has(key)) map.set(key, { key, its: [] });
+      map.get(key).its.push(it);
+    });
+    return [...map.values()].map(g => {
+      const dishId = g.key === '__none__' ? null : g.key;
+      const d = dishId ? dishById(dishId) : null;
+      return { label: d ? `${d.emoji} ${d.name}` : '✨ Extras', its: g.its };
+    });
+  }
+
+  function renderChecklist(tl, its) {
+    const groupBy = tl.group_by || 'dish';
+    const groupOptions = tl.type === 'shopping' ? ['dish', 'store', 'none'] : ['dish', 'none'];
+    const groups = computeChecklistGroups(tl, its);
 
     return `
       <section class="tl-panel">
@@ -264,6 +278,7 @@
           <div class="group-by-row">
             Group by
             ${groupOptions.map(g => `<button class="group-btn ${groupBy === g ? 'active' : ''}" onclick="setTimelineGroupBy('${tl.id}','${g}')">${g === 'dish' ? 'Dish' : g === 'store' ? 'Store' : 'None'}</button>`).join('')}
+            <button class="print-btn laptop-only" onclick="printTimelineChecklist('${tl.id}')">Print</button>
           </div>
         </div>
         ${groups.map(g => `
@@ -362,7 +377,9 @@
             <h2>${escapeHtml(tl.name)}</h2>
           </div>
           <div class="group-by-row">
-            <button class="group-btn" onclick="sortRunOfShowByTime('${tl.id}')">Sort by time</button>
+            <button class="group-btn laptop-only" onclick="sortRunOfShowByTime('${tl.id}')">Sort by time</button>
+            <button class="print-btn laptop-only" onclick="printTimelineRunOfShow('${tl.id}')">Print</button>
+            <span class="phone-note">Edit this on your laptop.</span>
           </div>
         </div>
         <div id="ros-rows" class="ros-rows" data-timeline="${tl.id}">
@@ -387,7 +404,7 @@
     const emoji = r.kind === 'goal' ? r.obj.emoji : (r.kind === 'task' && r.obj.dish_id ? (dishById(r.obj.dish_id) || {}).emoji : null);
     return `
       <div class="ros-row" data-id="${it.id}">
-        <span class="ros-drag">⠿</span>
+        <span class="ros-drag laptop-only">⠿</span>
         <span class="ros-emoji">${emoji || '✨'}</span>
         <span class="ros-step">${escapeHtml(name)}</span>
         <input type="text" class="ros-time" placeholder="Time" value="${escapeHtml(it.time || '')}" onchange="setItemField('${it.id}','time', this.value)">
@@ -444,6 +461,51 @@
     const its = [...itemsFor(timelineId)].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
     await Promise.all(its.map((it, idx) => supabase.from('timeline_items').update({ sort_order: idx }).eq('id', it.id)));
     await loadAll();
+  };
+
+  function checklistRowData(it) {
+    const r = resolveRef(it);
+    if (!r.obj) return null;
+    if (r.kind === 'ingredient') {
+      return { name: r.obj.name + (r.obj.amount ? ` (${r.obj.amount})` : ''), done: r.obj.bought };
+    }
+    if (r.kind === 'task') {
+      return { name: r.obj.name, done: r.obj.done };
+    }
+    return { name: r.obj.goal_name, done: r.obj.goal_done };
+  }
+
+  window.printTimelineChecklist = function (timelineId) {
+    const tl = timelines.find(t => t.id === timelineId);
+    const its = itemsFor(timelineId);
+    if (!tl || its.length === 0) return showToast('Nothing on this timeline yet.');
+    const groups = computeChecklistGroups(tl, its).map(g => ({
+      label: g.label || 'All',
+      rows: g.its.map(checklistRowData).filter(Boolean)
+    }));
+    window.XmasPrint.printChecklist({ typeLabel: TYPE_LABEL[tl.type].replace(/^\S+\s/, ''), title: tl.name, groups });
+  };
+
+  window.printTimelineRunOfShow = function (timelineId) {
+    const tl = timelines.find(t => t.id === timelineId);
+    const its = itemsFor(timelineId);
+    if (!tl || its.length === 0) return showToast('Nothing on this timeline yet.');
+    const rows = its.map(it => {
+      const r = resolveRef(it);
+      if (!r.obj) return null;
+      const name = r.kind === 'ingredient' ? r.obj.name : r.kind === 'task' ? r.obj.name : r.obj.goal_name;
+      const dishId = r.kind === 'goal' ? r.obj.id : r.obj.dish_id;
+      const emoji = r.kind === 'goal' ? r.obj.emoji : (dishId ? (dishById(dishId) || {}).emoji : null);
+      const place = it.place_id ? (placeById(it.place_id) || {}).name : '';
+      return { time: it.time, emoji, step: name, duration: it.duration, place, owner: ownerLabelFor(dishId) };
+    }).filter(Boolean);
+    window.XmasPrint.printRunOfShow({
+      typeLabel: TYPE_LABEL[tl.type].replace(/^\S+\s/, ''),
+      title: tl.name,
+      rows,
+      endWithDinner: tl.end_with_dinner,
+      dinnerTime: tl.dinner_time
+    });
   };
 
   window.toggleEndWithDinner = async function (id, val) {

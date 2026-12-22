@@ -91,9 +91,10 @@
         <div class="dish-emoji-tile">${dish.emoji}</div>
         <div class="dish-title-col">
           <h1 id="dish-name" class="dish-name" onclick="editDishName()">${escapeHtml(dish.name)}</h1>
-          <div class="owner-row">Made by
+          <div class="owner-row laptop-only">Made by
             ${people.map(p2 => `<button class="owner-btn ${dish.owner_id === p2.id ? 'active' : ''}" onclick="setOwner('${p2.id}')">${escapeHtml(p2.name)}</button>`).join('')}
           </div>
+          <div class="phone-note">Edit this on your laptop.</div>
         </div>
         <div class="dish-progress-card">
           <div class="progress-row">
@@ -250,7 +251,7 @@
             <span class="dyn-row-name">${escapeHtml(t.name)}</span>
             ${waitingText ? `<div class="waiting-text">${escapeHtml(waitingText)}</div>` : ''}
           </div>
-          <button type="button" class="waits-edit-btn" title="Set waits-for" onclick="openWaitsModal('task', '${t.id}')">⛓</button>
+          <button type="button" class="waits-edit-btn laptop-only" title="Set waits-for" onclick="openWaitsModal('task', '${t.id}')">⛓</button>
           <button type="button" class="row-remove" onclick="deleteTask('${t.id}')">×</button>
         </div>
       `;
@@ -306,7 +307,7 @@
           ${locked
             ? `<span class="lock-icon" title="Locked">🔒</span>`
             : `<input type="checkbox" ${dish.goal_done ? 'checked' : ''} onchange="toggleGoalDone(this.checked)">`}
-          <button type="button" class="waits-edit-btn goal-waits-btn" title="Set waits-for" onclick="openWaitsModal('goal', '${dishId}')">⛓</button>
+          <button type="button" class="waits-edit-btn goal-waits-btn laptop-only" title="Set waits-for" onclick="openWaitsModal('goal', '${dishId}')">⛓</button>
         </div>
       </div>
     `;
