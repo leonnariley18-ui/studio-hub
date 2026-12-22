@@ -218,6 +218,7 @@
             <div class="tl-eyebrow">${TYPE_LABEL[tl.type]} · ${STYLE_LABEL[tl.style]}${dayLabel(tl)}</div>
             <h2>${escapeHtml(tl.name)}</h2>
           </div>
+          <button class="tl-delete-btn laptop-only" title="Delete timeline" onclick="openDeleteTimelineModal('${tl.id}')">🗑</button>
         </div>
         <div class="tl-empty">
           <div class="tl-empty-icon">❄️</div>
@@ -279,6 +280,7 @@
             Group by
             ${groupOptions.map(g => `<button class="group-btn ${groupBy === g ? 'active' : ''}" onclick="setTimelineGroupBy('${tl.id}','${g}')">${g === 'dish' ? 'Dish' : g === 'store' ? 'Store' : 'None'}</button>`).join('')}
             <button class="print-btn laptop-only" onclick="printTimelineChecklist('${tl.id}')">Print</button>
+            <button class="tl-delete-btn laptop-only" title="Delete timeline" onclick="openDeleteTimelineModal('${tl.id}')">🗑</button>
           </div>
         </div>
         ${groups.map(g => `
@@ -379,6 +381,7 @@
           <div class="group-by-row">
             <button class="group-btn laptop-only" onclick="sortRunOfShowByTime('${tl.id}')">Sort by time</button>
             <button class="print-btn laptop-only" onclick="printTimelineRunOfShow('${tl.id}')">Print</button>
+            <button class="tl-delete-btn laptop-only" title="Delete timeline" onclick="openDeleteTimelineModal('${tl.id}')">🗑</button>
             <span class="phone-note">Edit this on your laptop.</span>
           </div>
         </div>
@@ -570,6 +573,28 @@
     if (error) return showToast('Could not create timeline: ' + error.message);
     closeNewTimelineModal();
     selectedId = data.id;
+    await loadAll();
+  };
+
+  // ---------- Delete timeline modal ----------
+  let deleteTimelineTargetId = null;
+  window.openDeleteTimelineModal = function (id) {
+    deleteTimelineTargetId = id;
+    document.getElementById('delete-timeline-overlay').classList.add('open');
+  };
+  window.closeDeleteTimelineModal = function () {
+    deleteTimelineTargetId = null;
+    document.getElementById('delete-timeline-overlay').classList.remove('open');
+  };
+  window.confirmDeleteTimeline = async function () {
+    if (!deleteTimelineTargetId) return;
+    if (!supabase) return showToast('Not connected to Supabase.');
+    const id = deleteTimelineTargetId;
+    const { error } = await supabase.from('timelines').delete().eq('id', id);
+    if (error) return showToast('Could not delete timeline: ' + error.message);
+    closeDeleteTimelineModal();
+    if (selectedId === id) selectedId = null;
+    showToast('Timeline deleted.');
     await loadAll();
   };
 

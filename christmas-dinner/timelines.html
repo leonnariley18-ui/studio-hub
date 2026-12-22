@@ -76,6 +76,19 @@
   </div>
 </div>
 
+<!-- Delete timeline confirm popup -->
+<div class="modal-overlay" id="delete-timeline-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeDeleteTimelineModal()">✕</button>
+    <h3>Delete this timeline?</h3>
+    <p class="modal-warning">Everything scheduled on it will be unscheduled — nothing on your dish pages is deleted.</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeDeleteTimelineModal()">Cancel</button>
+      <button class="btn-danger" onclick="confirmDeleteTimeline()">Delete</button>
+    </div>
+  </div>
+</div>
+
 <!-- Add tasks/ingredients to timeline popup -->
 <div class="modal-overlay" id="add-items-overlay">
   <div class="modal modal-wide">
