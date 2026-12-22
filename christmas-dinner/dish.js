@@ -203,11 +203,13 @@
     const { error } = await supabase.from('ingredients').update({ bought }).eq('id', id);
     if (error) return showToast('Could not update: ' + error.message);
     await loadDish();
+    if (!bought) await flagDownstreamIfUnmet();
   };
 
-  window.deleteIngredient = async function (id) {
-    await supabase.from('ingredients').delete().eq('id', id);
-    await loadDish();
+  window.deleteIngredient = function (id) {
+    const row = (dish.ingredients || []).find(i => i.id === id);
+    if (!row) return;
+    deleteRowWithUndo({ table: 'ingredients', row, list: dish.ingredients, label: row.name || 'ingredient' });
   };
 
   // ---------- Tasks ----------
@@ -217,6 +219,20 @@
       if (ref.type === 'task') return tasksById.get(ref.id)?.done;
       return true;
     });
+  }
+
+  // A task left checked off after one of its own dependencies got unchecked
+  // isn't silently un-completed (the work may still be done) — it's flagged
+  // so the user notices the dependency reopened underneath it.
+  async function flagDownstreamIfUnmet() {
+    const ingredientsById = new Map((dish.ingredients || []).map(i => [i.id, i]));
+    const tasksById = new Map((dish.tasks || []).map(t => [t.id, t]));
+    const toFlag = (dish.tasks || []).filter(t =>
+      t.done && !t.flagged && !refsSatisfied(t.waits_for, ingredientsById, tasksById));
+    if (!toFlag.length) return;
+    await supabase.from('tasks').update({ flagged: true }).in('id', toFlag.map(t => t.id));
+    toFlag.forEach(t => { t.flagged = true; });
+    renderAll();
   }
 
   function waitingOnLabel(waitsFor, ingredientsById, tasksById) {
@@ -250,6 +266,7 @@
           <div class="task-row-main">
             <span class="dyn-row-name">${escapeHtml(t.name)}</span>
             ${waitingText ? `<div class="waiting-text">${escapeHtml(waitingText)}</div>` : ''}
+            ${t.flagged ? `<div class="recheck-flag">⚠️ Dependency reopened — recheck this</div>` : ''}
           </div>
           <button type="button" class="waits-edit-btn laptop-only" title="Set waits-for" onclick="openWaitsModal('task', '${t.id}')">⛓</button>
           <button type="button" class="row-remove" onclick="deleteTask('${t.id}')">×</button>
@@ -274,14 +291,16 @@
   };
 
   window.toggleTaskDone = async function (id, done) {
-    const { error } = await supabase.from('tasks').update({ done }).eq('id', id);
+    const { error } = await supabase.from('tasks').update({ done, flagged: false }).eq('id', id);
     if (error) return showToast('Could not update: ' + error.message);
     await loadDish();
+    if (!done) await flagDownstreamIfUnmet();
   };
 
-  window.deleteTask = async function (id) {
-    await supabase.from('tasks').delete().eq('id', id);
-    await loadDish();
+  window.deleteTask = function (id) {
+    const row = (dish.tasks || []).find(t => t.id === id);
+    if (!row) return;
+    deleteRowWithUndo({ table: 'tasks', row, list: dish.tasks, label: row.name || 'task' });
   };
 
   // ---------- Goal card ----------
@@ -393,11 +412,44 @@
     return div.innerHTML;
   }
 
-  function showToast(msg) {
+  function showToast(msg, opts) {
     const el = document.getElementById('toast');
-    el.textContent = msg;
+    el.innerHTML = '';
+    el.appendChild(document.createTextNode(msg));
+    if (opts && opts.actionLabel) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-undo';
+      btn.textContent = opts.actionLabel;
+      btn.onclick = () => { opts.onAction(); el.classList.remove('show'); };
+      el.appendChild(btn);
+    }
     el.classList.add('show');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    const duration = (opts && opts.duration) || 2800;
+    showToast._t = setTimeout(() => el.classList.remove('show'), duration);
+  }
+
+  // ---------- Undo-able row deletes ----------
+  function deleteRowWithUndo({ table, row, list, label }) {
+    const idx = list.findIndex(r => r.id === row.id);
+    if (idx === -1) return;
+    list.splice(idx, 1);
+    renderAll();
+    let undone = false;
+    const timer = setTimeout(async () => {
+      if (undone) return;
+      await supabase.from(table).delete().eq('id', row.id);
+    }, 5000);
+    showToast(`Removed ${label}.`, {
+      actionLabel: 'Undo',
+      duration: 5000,
+      onAction: () => {
+        undone = true;
+        clearTimeout(timer);
+        list.splice(idx, 0, row);
+        renderAll();
+      }
+    });
   }
 })();
