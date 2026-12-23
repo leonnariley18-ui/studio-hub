@@ -303,6 +303,7 @@
         <label class="dyn-row ${ing.bought ? 'is-done' : ''}">
           <input type="checkbox" ${ing.bought ? 'checked' : ''} onchange="toggleIngredientBought('${ing.id}', this.checked)">
           <span class="dyn-row-name">${escapeHtml(ing.name)}${ing.amount ? ` <span class="dyn-row-amount">(${escapeHtml(ing.amount)})</span>` : ''}</span>
+          <button type="button" class="row-remove" title="Remove from timeline" onclick="removeFromTimeline('${it.id}')">×</button>
         </label>
       `;
     }
@@ -319,6 +320,7 @@
             <span class="lock-icon">🔒</span>
             <span class="dyn-row-name">${escapeHtml(t.name)}</span>
             <span class="waiting-text">Waiting on: ${waitingNames.map(escapeHtml).join(', ')}</span>
+            <button type="button" class="row-remove" title="Remove from timeline" onclick="removeFromTimeline('${it.id}')">×</button>
           </div>
         `;
       }
@@ -327,6 +329,7 @@
           <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${t.id}', this.checked)">
           <span class="dyn-row-name">${escapeHtml(t.name)}</span>
           ${t.flagged ? `<span class="flag-badge">✅⚠️</span>` : ''}
+          <button type="button" class="row-remove" title="Remove from timeline" onclick="removeFromTimeline('${it.id}')">×</button>
         </label>
       `;
     }
@@ -336,6 +339,7 @@
       <label class="dyn-row ${d.goal_done ? 'is-done' : ''}">
         <input type="checkbox" ${d.goal_done ? 'checked' : ''} onchange="toggleGoalDone('${d.id}', this.checked)">
         <span class="dyn-row-name">${escapeHtml(d.goal_name)}</span>
+        <button type="button" class="row-remove" title="Remove from timeline" onclick="removeFromTimeline('${it.id}')">×</button>
       </label>
     `;
   }
@@ -424,6 +428,7 @@
           ${places.map(p => `<option value="${p.id}" ${it.place_id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
           <option value="__new__">+ Add new place…</option>
         </select>
+        <button type="button" class="row-remove ros-remove" title="Remove from timeline" onclick="removeFromTimeline('${it.id}')">×</button>
       </div>
     `;
   }
@@ -432,6 +437,14 @@
     if (!supabase) return showToast('Not connected to Supabase.');
     const { error } = await supabase.from('timeline_items').update({ [field]: value }).eq('id', itemId);
     if (error) return showToast('Could not update: ' + error.message);
+    await loadAll();
+  };
+
+  window.removeFromTimeline = async function (itemId) {
+    if (!supabase) return showToast('Not connected to Supabase.');
+    const { error } = await supabase.from('timeline_items').delete().eq('id', itemId);
+    if (error) return showToast('Could not remove: ' + error.message);
+    showToast('Removed from timeline.');
     await loadAll();
   };
 
