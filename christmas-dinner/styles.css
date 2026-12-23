@@ -232,6 +232,8 @@ body {
 .dyn-row-amount { font-weight: 400; color: var(--muted-2); }
 .dyn-empty { padding: 14px 0; font-size: 13px; color: var(--muted-2); font-weight: 400; }
 .store-tag { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--muted-2); }
+.store-tag-select { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--muted-2); border: 1px solid transparent; border-radius: 6px; padding: 3px 4px; background: transparent; cursor: pointer; }
+.store-tag-select:hover, .store-tag-select:focus { border-color: var(--border); background: #fff; }
 .row-remove { border: none; background: none; color: var(--muted-2); font-size: 18px; cursor: pointer; padding: 0 2px; line-height: 1; }
 .row-remove:hover { color: var(--terracotta); }
 
