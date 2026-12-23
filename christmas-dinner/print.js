@@ -9,6 +9,17 @@ window.XmasPrint = (function () {
     return div.innerHTML;
   }
 
+  function formatTimeForPrint(hhmm) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec((hhmm || '').trim());
+    if (!m) return hhmm || '';
+    let h = parseInt(m[1], 10);
+    const minute = m[2];
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12;
+    if (h === 0) h = 12;
+    return `${h}:${minute} ${ampm}`;
+  }
+
   function progressRing(done, total) {
     const pct = total ? done / total : 0;
     const r = 26, c = 2 * Math.PI * r;
@@ -70,7 +81,7 @@ window.XmasPrint = (function () {
         </div>
         ${rows.map(r => `
           <div class="print-ros-row">
-            <span class="print-ros-time">${escapeHtml(r.time || '')}</span>
+            <span class="print-ros-time">${escapeHtml(formatTimeForPrint(r.time))}</span>
             <span class="print-ros-emoji">${r.emoji || '✨'}</span>
             <div>
               <div class="print-ros-step">${escapeHtml(r.step)}${r.owner ? ` <span class="print-ros-owner">${escapeHtml(r.owner)}</span>` : ''}</div>
@@ -80,7 +91,7 @@ window.XmasPrint = (function () {
         `).join('')}
         ${endWithDinner ? `
           <div class="print-ros-row">
-            <span class="print-ros-time">${escapeHtml(dinnerTime || '')}</span>
+            <span class="print-ros-time">${escapeHtml(formatTimeForPrint(dinnerTime))}</span>
             <span class="print-ros-emoji">🎄</span>
             <div class="print-ros-dinner">Dinner is served</div>
           </div>
