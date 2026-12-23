@@ -10,7 +10,7 @@ Leonna's personal dashboard for active apps, Claude projects, linked docs, and f
 | `config.js` | Supabase project URL + anon key |
 | `supabase-schema.sql` | One-time schema setup — run in the Supabase SQL editor |
 | `fitness-hq/` | The original Fitness HQ app suite (workout logger, yoga coach, meal plans, etc.) — back up and running after some dormant months, content refresh in progress |
-| `christmas-dinner/` | Christmas Dinner Planner — cozy-town planning app for Dec 25 dinner (dishes, shopping, timelines, run-of-show). Phase 1 only so far: schema + connection scaffold, real screens still being built. |
+| `christmas-dinner/` | Christmas Dinner Planner — cozy-town planning app for Dec 25 dinner. Fully built: dish pages with ingredients/tasks/a locking goal, a shopping list groupable by dish or store, timelines (checklist or run-of-show) with drag-reorder and dependency locking, print-friendly templates, a phone layout, and a day/night toggle. |
 
 ## One-time Supabase setup
 
@@ -37,7 +37,22 @@ Apps and Projects can carry any number of custom key/value fields (`stack`, `las
 
 Day/night is a manual toggle (top right), independent of system theme, and applies to both views.
 
+## Christmas Dinner Planner
+
+A standalone planning app for Dec 25 dinner, isolated in its own `christmas-dinner/` folder and its own `xmas_dinner` Supabase schema.
+
+- **Home** — a dish grid with per-dish progress (ingredients bought, tasks done), plus a "Ready to do" panel of unlocked tasks across every dish.
+- **Dish pages** — ingredients and tasks per dish, each task's "waits for" dependencies gate it with a lock icon until satisfied, and a candy-cane-bordered goal card tracks the dish's own finish line. Tasks can be assigned to Me, Kyle, or Mom.
+- **Shopping** — every ingredient across every dish in one checklist, groupable by dish or store, with loose "Extras" items that aren't tied to any dish. Stores can be added or renamed right from the app.
+- **Timelines** — build as many as you want (prep lists, the Christmas Day run-of-show, etc.), each either a simple checklist or a full run-of-show with times, durations, places, and drag-to-reorder. Items are only addable once their dependencies are unlocked, and a timeline can be deleted (with confirmation) without touching anything on the dish pages it pulled from.
+- **Print** — a clean, always-light print template for the shopping list and any run-of-show, independent of the on-screen day/night theme.
+- **Phone layout** — a bottom tab bar replaces the sidebar, decorative animation is dropped where it's not worth the cost, and laptop-only actions (printing, reordering, editing dependencies) show a note to finish those on a laptop instead.
+- **Day/night toggle** — remembers your choice per device, intensifies the string-light/fireplace glow and adds falling snow at night, and never touches the print templates.
+- Delete-with-undo on ingredients/tasks, and a "dependency reopened" flag if something a finished task depended on gets unchecked again.
+
 ## Live Site
 [leonnariley18-ui.github.io/studio-hub](https://leonnariley18-ui.github.io/studio-hub)
 
 Fitness HQ: [leonnariley18-ui.github.io/studio-hub/fitness-hq](https://leonnariley18-ui.github.io/studio-hub/fitness-hq) — back up and running (PWA install, nav, and offline caching all fixed after the move), but content is still a work in progress as older reference pages get revisited and updated.
+
+Christmas Dinner Planner: [leonnariley18-ui.github.io/studio-hub/christmas-dinner](https://leonnariley18-ui.github.io/studio-hub/christmas-dinner)
