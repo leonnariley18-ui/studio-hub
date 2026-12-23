@@ -470,7 +470,7 @@ body {
   .tl-card { flex: 0 0 200px; }
 
   /* Run-of-show: times/places become read-only on phone, per spec */
-  .ros-time, .ros-duration, .ros-place {
+  .ros-time-group select, .dinner-time-group select, .ros-duration, .ros-duration-custom, .ros-place {
     pointer-events: none;
     border: none;
     background: transparent;
