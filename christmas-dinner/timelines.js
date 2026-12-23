@@ -216,7 +216,7 @@
         <div class="tl-panel-head">
           <div>
             <div class="tl-eyebrow">${TYPE_LABEL[tl.type]} · ${STYLE_LABEL[tl.style]}${dayLabel(tl)}</div>
-            <h2>${escapeHtml(tl.name)}</h2>
+            <h2 id="tl-name-${tl.id}" class="tl-name" title="Click to rename" onclick="editTimelineName('${tl.id}')">${escapeHtml(tl.name)}</h2>
           </div>
           <button class="tl-delete-btn laptop-only" title="Delete timeline" onclick="openDeleteTimelineModal('${tl.id}')">🗑</button>
         </div>
@@ -274,7 +274,7 @@
         <div class="tl-panel-head">
           <div>
             <div class="tl-eyebrow">${TYPE_LABEL[tl.type]} · ${STYLE_LABEL[tl.style]}${dayLabel(tl)}</div>
-            <h2>${escapeHtml(tl.name)}</h2>
+            <h2 id="tl-name-${tl.id}" class="tl-name" title="Click to rename" onclick="editTimelineName('${tl.id}')">${escapeHtml(tl.name)}</h2>
           </div>
           <div class="group-by-row">
             Group by
@@ -376,7 +376,7 @@
         <div class="tl-panel-head">
           <div>
             <div class="tl-eyebrow">${TYPE_LABEL[tl.type]} · ${STYLE_LABEL[tl.style]}${dayLabel(tl)}</div>
-            <h2>${escapeHtml(tl.name)}</h2>
+            <h2 id="tl-name-${tl.id}" class="tl-name" title="Click to rename" onclick="editTimelineName('${tl.id}')">${escapeHtml(tl.name)}</h2>
           </div>
           <div class="group-by-row">
             <button class="group-btn laptop-only" onclick="sortRunOfShowByTime('${tl.id}')">Sort by time</button>
@@ -394,7 +394,7 @@
             <input type="checkbox" ${tl.end_with_dinner ? 'checked' : ''} onchange="toggleEndWithDinner('${tl.id}', this.checked)">
             End with <span class="script-text">Dinner is served</span> at
           </label>
-          <input type="text" class="ros-dinner-time" value="${escapeHtml(tl.dinner_time)}" onchange="setDinnerTime('${tl.id}', this.value)">
+          ${renderTimePicker('dinner-time-group', `data-tl="${tl.id}"`, tl.dinner_time, 'handleDinnerTimeChange(this)')}
         </div>
       </section>
     `;
@@ -410,8 +410,15 @@
         <span class="ros-drag laptop-only">⠿</span>
         <span class="ros-emoji">${emoji || '✨'}</span>
         <span class="ros-step">${escapeHtml(name)}</span>
-        <input type="text" class="ros-time" placeholder="Time" value="${escapeHtml(it.time || '')}" onchange="setItemField('${it.id}','time', this.value)">
-        <input type="text" class="ros-duration" placeholder="How long" value="${escapeHtml(it.duration || '')}" onchange="setItemField('${it.id}','duration', this.value)">
+        ${renderTimePicker('ros-time-group', `data-item="${it.id}"`, it.time, 'handleRosTimeChange(this)')}
+        <span class="ros-duration-group">
+          <select class="ros-duration" onchange="handleRosDurationSelect(this, '${it.id}')">
+            <option value="">How long?</option>
+            ${DURATION_PRESETS.map(d => `<option value="${d}" ${it.duration === d ? 'selected' : ''}>${d}</option>`).join('')}
+            <option value="__custom__" ${it.duration && !DURATION_PRESETS.includes(it.duration) ? 'selected' : ''}>Custom…</option>
+          </select>
+          <input type="text" class="ros-duration-custom" placeholder="e.g. 20 min" value="${escapeHtml(it.duration && !DURATION_PRESETS.includes(it.duration) ? it.duration : '')}" style="display:${it.duration && !DURATION_PRESETS.includes(it.duration) ? 'inline-block' : 'none'}" onchange="setItemField('${it.id}','duration', this.value)">
+        </span>
         <select class="ros-place" onchange="handlePlaceSelect('${it.id}', this)">
           <option value="">Where?</option>
           ${places.map(p => `<option value="${p.id}" ${it.place_id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
@@ -598,6 +605,31 @@
     await loadAll();
   };
 
+  window.editTimelineName = function (id) {
+    const tl = timelines.find(t => t.id === id);
+    if (!tl) return;
+    const el = document.getElementById('tl-name-' + id);
+    if (!el) return;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = tl.name;
+    input.className = 'tl-name-input';
+    el.replaceWith(input);
+    input.focus();
+    input.select();
+    const save = async () => {
+      const newName = input.value.trim();
+      if (newName && newName !== tl.name) {
+        tl.name = newName;
+        if (!supabase) { showToast('Not connected to Supabase.'); renderDetail(); return; }
+        await supabase.from('timelines').update({ name: newName }).eq('id', id);
+      }
+      await loadAll();
+    };
+    input.addEventListener('blur', save);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+  };
+
   // ---------- Add items modal ----------
   window.openAddItemsModal = function () {
     addItemsCheckedIds = new Set();
@@ -692,6 +724,75 @@
 
 
   // ---------- Utilities ----------
+  const DURATION_PRESETS = ['15 min', '30 min', '45 min', '1 hr', '1.5 hr', '2 hr', '3 hr'];
+
+  function to12h(hhmm) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec((hhmm || '').trim());
+    if (!m) return { hour: '', minute: '00', ampm: 'PM' };
+    let h = parseInt(m[1], 10);
+    const minute = m[2];
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12;
+    if (h === 0) h = 12;
+    return { hour: String(h), minute, ampm };
+  }
+
+  function to24h(hour, minute, ampm) {
+    if (!hour) return '';
+    let h = parseInt(hour, 10) % 12;
+    if (ampm === 'PM') h += 12;
+    return String(h).padStart(2, '0') + ':' + minute;
+  }
+
+  function renderTimePicker(cls, dataAttr, value, onChangeFn) {
+    const { hour, minute, ampm } = to12h(value);
+    const hours = Array.from({ length: 12 }, (_, i) => i + 1);
+    const minutes = ['00', '15', '30', '45'];
+    return `
+      <span class="${cls}" ${dataAttr}>
+        <select class="time-hour" onchange="${onChangeFn}">
+          <option value="">--</option>
+          ${hours.map(h => `<option value="${h}" ${String(h) === hour ? 'selected' : ''}>${h}</option>`).join('')}
+        </select>
+        :<select class="time-minute" onchange="${onChangeFn}">
+          ${minutes.map(m => `<option value="${m}" ${m === minute ? 'selected' : ''}>${m}</option>`).join('')}
+        </select>
+        <select class="time-ampm" onchange="${onChangeFn}">
+          <option value="AM" ${ampm === 'AM' ? 'selected' : ''}>AM</option>
+          <option value="PM" ${ampm === 'PM' ? 'selected' : ''}>PM</option>
+        </select>
+      </span>
+    `;
+  }
+
+  window.handleRosTimeChange = function (selectEl) {
+    const wrap = selectEl.closest('.ros-time-group');
+    const itemId = wrap.dataset.item;
+    const hour = wrap.querySelector('.time-hour').value;
+    const minute = wrap.querySelector('.time-minute').value;
+    const ampm = wrap.querySelector('.time-ampm').value;
+    setItemField(itemId, 'time', to24h(hour, minute, ampm));
+  };
+
+  window.handleDinnerTimeChange = function (selectEl) {
+    const wrap = selectEl.closest('.dinner-time-group');
+    const tlId = wrap.dataset.tl;
+    const hour = wrap.querySelector('.time-hour').value;
+    const minute = wrap.querySelector('.time-minute').value;
+    const ampm = wrap.querySelector('.time-ampm').value;
+    setDinnerTime(tlId, to24h(hour, minute, ampm));
+  };
+
+  window.handleRosDurationSelect = function (selectEl, itemId) {
+    if (selectEl.value === '__custom__') {
+      const wrap = selectEl.closest('.ros-duration-group');
+      wrap.querySelector('.ros-duration-custom').style.display = 'inline-block';
+      wrap.querySelector('.ros-duration-custom').focus();
+      return;
+    }
+    setItemField(itemId, 'duration', selectEl.value);
+  };
+
   function escapeHtml(str) {
     const div = document.createElement('div');
     div.textContent = str == null ? '' : String(str);

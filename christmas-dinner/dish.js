@@ -54,12 +54,29 @@
     }
   };
 
+  let newStoreTargetIngredientId = null;
+
+  window.handleIngredientStoreSelect = async function (ingredientId, selectEl) {
+    if (selectEl.value === '__new__') {
+      selectEl.value = '';
+      newStoreTargetIngredientId = ingredientId;
+      openNewStoreModal();
+      return;
+    }
+    if (!supabase) return showToast('Not connected to Supabase.');
+    const storeId = selectEl.value || null;
+    const { error } = await supabase.from('ingredients').update({ store_id: storeId }).eq('id', ingredientId);
+    if (error) return showToast('Could not update store: ' + error.message);
+    await loadDish();
+  };
+
   window.openNewStoreModal = function () {
     document.getElementById('ns-name').value = '';
     document.getElementById('new-store-overlay').classList.add('open');
   };
   window.closeNewStoreModal = function () {
     document.getElementById('new-store-overlay').classList.remove('open');
+    newStoreTargetIngredientId = null;
   };
   window.submitNewStore = async function () {
     if (!supabase) return showToast('Not connected to Supabase.');
@@ -67,8 +84,16 @@
     if (!name) return showToast('Give this store a name.');
     const { data, error } = await supabase.from('stores').insert({ name }).select().single();
     if (error) return showToast('Could not add store: ' + error.message);
-    closeNewStoreModal();
-    await loadStores(data.id);
+    const targetIngredientId = newStoreTargetIngredientId;
+    document.getElementById('new-store-overlay').classList.remove('open');
+    newStoreTargetIngredientId = null;
+    if (targetIngredientId) {
+      await supabase.from('ingredients').update({ store_id: data.id }).eq('id', targetIngredientId);
+      await loadStores();
+      await loadDish();
+    } else {
+      await loadStores(data.id);
+    }
   };
 
   async function loadDish() {
@@ -195,12 +220,15 @@
       return;
     }
     el.innerHTML = ingredients.map(i => {
-      const store = stores.find(s => s.id === i.store_id);
       return `
         <label class="dyn-row ${i.bought ? 'is-done' : ''}">
           <input type="checkbox" ${i.bought ? 'checked' : ''} onchange="toggleIngredientBought('${i.id}', this.checked)">
           <span class="dyn-row-name">${escapeHtml(i.name)}${i.amount ? ` <span class="dyn-row-amount">(${escapeHtml(i.amount)})</span>` : ''}</span>
-          ${store ? `<span class="store-tag">${escapeHtml(store.name)}</span>` : ''}
+          <select class="store-tag-select" onclick="event.stopPropagation()" onchange="handleIngredientStoreSelect('${i.id}', this)">
+            <option value="">No store</option>
+            ${stores.map(s => `<option value="${s.id}" ${i.store_id === s.id ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
+            <option value="__new__">+ Add new store…</option>
+          </select>
           <button type="button" class="row-remove" onclick="deleteIngredient('${i.id}')">×</button>
         </label>
       `;
