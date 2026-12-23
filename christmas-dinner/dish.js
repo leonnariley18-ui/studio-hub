@@ -146,6 +146,12 @@
             ${people.map(p2 => `<button class="owner-btn ${dish.owner_id === p2.id ? 'active' : ''}" onclick="setOwner('${p2.id}')">${escapeHtml(p2.name)}</button>`).join('')}
           </div>
           <div class="phone-note">Edit this on your laptop.</div>
+          <div class="recipe-photo-row">
+            ${dish.recipe_photo_url
+              ? `<img src="${escapeHtml(dish.recipe_photo_url)}" class="recipe-thumb" alt="Recipe photo" onclick="openRecipeLightbox()">
+                 <button type="button" class="recipe-remove-btn" title="Remove recipe photo" onclick="removeRecipePhoto()">×</button>`
+              : `<label class="recipe-add-btn">+ Recipe photo<input type="file" accept="image/*" style="display:none" onchange="handleRecipePhotoUpload(event)"></label>`}
+          </div>
         </div>
         <div class="dish-progress-card">
           <div class="progress-row">
@@ -460,6 +466,46 @@
   };
 
   // ---------- Utilities ----------
+  const RECIPE_PHOTO_MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', heic: 'image/heic' };
+  function resolveContentType(file) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    return RECIPE_PHOTO_MIME[ext] || file.type || 'application/octet-stream';
+  }
+
+  window.handleRecipePhotoUpload = async function (event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!supabase) return showToast('Not connected to Supabase.');
+    const path = `christmas-dinner/recipes/${dishId}/${Date.now()}-${file.name}`;
+    const buffer = await file.arrayBuffer();
+    const { error: upErr } = await supabase.storage.from('studio-hub-files').upload(path, buffer, {
+      upsert: true,
+      contentType: resolveContentType(file)
+    });
+    if (upErr) return showToast('Upload failed: ' + upErr.message);
+    const url = supabase.storage.from('studio-hub-files').getPublicUrl(path).data.publicUrl;
+    const { error } = await supabase.from('dishes').update({ recipe_photo_url: url }).eq('id', dishId);
+    if (error) return showToast('Could not save photo: ' + error.message);
+    await loadDish();
+  };
+
+  window.removeRecipePhoto = async function () {
+    if (!supabase) return showToast('Not connected to Supabase.');
+    const { error } = await supabase.from('dishes').update({ recipe_photo_url: null }).eq('id', dishId);
+    if (error) return showToast('Could not remove photo: ' + error.message);
+    await loadDish();
+  };
+
+  window.openRecipeLightbox = function () {
+    if (!dish.recipe_photo_url) return;
+    document.getElementById('recipe-lightbox-img').src = dish.recipe_photo_url;
+    document.getElementById('recipe-lightbox-overlay').classList.add('open');
+  };
+  window.closeRecipeLightbox = function () {
+    document.getElementById('recipe-lightbox-overlay').classList.remove('open');
+  };
+
   function escapeHtml(str) {
     const div = document.createElement('div');
     div.textContent = str == null ? '' : String(str);

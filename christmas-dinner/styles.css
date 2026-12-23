@@ -270,6 +270,17 @@ body {
 .modal-overlay.open { display: flex; }
 .modal { width: 100%; max-width: 420px; background: var(--card); border-radius: 18px; padding: 26px 28px; position: relative; box-shadow: 0 24px 60px rgba(20,10,5,0.3); max-height: 80vh; overflow-y: auto; }
 .modal-close { position: absolute; top: 14px; right: 14px; border: none; background: none; font-size: 18px; color: var(--muted-2); cursor: pointer; }
+
+.recipe-photo-row { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+.recipe-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 2px solid var(--pine); cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+.recipe-remove-btn { border: none; background: none; color: var(--muted-2); font-size: 16px; cursor: pointer; padding: 0 2px; line-height: 1; }
+.recipe-remove-btn:hover { color: var(--terracotta); }
+.recipe-add-btn { font-size: 12px; font-weight: 600; color: var(--pine); border: 1.5px dashed var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+.recipe-add-btn:hover { background: #fff; }
+
+.lightbox-overlay { background: rgba(0,0,0,0.85); backdrop-filter: none; }
+.lightbox-img { max-width: 90vw; max-height: 90vh; border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+.lightbox-close { position: fixed; top: 20px; right: 24px; color: #fff; font-size: 22px; }
 .modal h3 { margin: 0 0 4px; font-family: Fraunces, serif; font-size: 22px; font-weight: 500; color: var(--heading); }
 .modal-hint { font-size: 12.5px; color: var(--muted-2); margin: 0 0 14px; line-height: 1.5; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }

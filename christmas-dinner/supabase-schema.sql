@@ -41,8 +41,11 @@ create table if not exists xmas_dinner.dishes (
   -- task ids the goal waits on — goals wait on tasks only, never ingredients
   goal_waits_for uuid[] not null default '{}',
   sort_order int not null default 0,
+  recipe_photo_url text,
   created_at timestamptz not null default now()
 );
+
+alter table xmas_dinner.dishes add column if not exists recipe_photo_url text;
 
 -- ---------- Timelines (shopping/prep/cooking; checklist or run-of-show) ----------
 

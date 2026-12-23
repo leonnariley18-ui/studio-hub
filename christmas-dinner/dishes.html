@@ -67,6 +67,12 @@
   </div>
 </div>
 
+<!-- Recipe photo lightbox -->
+<div class="modal-overlay lightbox-overlay" id="recipe-lightbox-overlay" onclick="if(event.target===this) closeRecipeLightbox()">
+  <button class="modal-close lightbox-close" onclick="closeRecipeLightbox()">✕</button>
+  <img id="recipe-lightbox-img" class="lightbox-img" src="" alt="Recipe photo, enlarged">
+</div>
+
 <!-- New store popup -->
 <div class="modal-overlay" id="new-store-overlay">
   <div class="modal">
