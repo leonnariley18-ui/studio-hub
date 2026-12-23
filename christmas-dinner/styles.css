@@ -488,6 +488,21 @@ body {
     color: var(--muted-2);
   }
 
+  /* Run-of-show row: stack into a card instead of squeezing everything
+     onto one line — a long step name was wrapping for several lines
+     with the (already read-only) time/duration/place controls floating
+     vertically centered in the middle of that wrapped text. */
+  .ros-row { flex-wrap: wrap; align-items: flex-start; row-gap: 4px; }
+  .ros-step { flex: 1 1 100%; }
+  .ros-time-group, .ros-duration-group, .ros-place, .row-remove.ros-remove {
+    font-size: 12.5px;
+  }
+  .ros-time-group select, .time-hour, .time-minute, .time-ampm { padding: 2px 0; }
+  .ros-duration, .ros-place { padding: 2px 0; width: auto; }
+  .ros-duration-custom { padding: 2px 0; width: 80px; }
+
+  .ros-footer { flex-wrap: wrap; }
+
   .laptop-only { display: none !important; }
   .phone-note { display: inline; font-size: 12px; color: var(--muted-2); font-style: normal; }
 }
