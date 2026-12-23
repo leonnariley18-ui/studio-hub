@@ -507,8 +507,15 @@ body {
      vertically centered in the middle of that wrapped text. */
   .ros-row { flex-wrap: wrap; align-items: flex-start; row-gap: 4px; }
   .ros-step { flex: 1 1 100%; }
-  .ros-time-group, .ros-duration-group, .ros-place, .row-remove.ros-remove {
+  .ros-time-group, .ros-duration-group, .ros-place {
     font-size: 12.5px;
+  }
+  /* Keep the remove button visually distinct from the read-only fields
+     next to it — it's the one thing in this row that's actually tappable. */
+  .row-remove.ros-remove {
+    font-size: 20px;
+    color: var(--terracotta);
+    padding: 0 6px;
   }
   .ros-time-group select, .time-hour, .time-minute, .time-ampm { padding: 2px 0; }
   .ros-duration, .ros-place { padding: 2px 0; width: auto; }
