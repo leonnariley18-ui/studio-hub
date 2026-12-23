@@ -480,12 +480,20 @@ body {
   .tl-list { flex-direction: row; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
   .tl-card { flex: 0 0 200px; }
 
-  /* Run-of-show: times/places become read-only on phone, per spec */
+  /* Run-of-show: times/places become read-only on phone, per spec.
+     appearance:none strips the native dropdown arrow so these actually
+     read as plain text instead of looking like live dropdowns you can't
+     use (pointer-events already blocked the interaction, but the arrow
+     icon was still there promising something that wasn't true). */
   .ros-time-group select, .dinner-time-group select, .ros-duration, .ros-duration-custom, .ros-place {
     pointer-events: none;
     border: none;
     background: transparent;
     color: var(--muted-2);
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding-right: 0;
   }
 
   /* Run-of-show row: stack into a card instead of squeezing everything
