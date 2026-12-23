@@ -38,12 +38,38 @@
     people = data || [];
   }
 
-  async function loadStores() {
+  async function loadStores(preselectId) {
     const { data } = await supabase.from('stores').select('*').order('name');
     stores = data || [];
     document.getElementById('new-ingredient-store').innerHTML =
-      '<option value="">No store</option>' + stores.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+      '<option value="">No store</option>' +
+      stores.map(s => `<option value="${s.id}" ${s.id === preselectId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('') +
+      '<option value="__new__">+ Add new store…</option>';
   }
+
+  window.handleStoreSelect = function (selectEl) {
+    if (selectEl.value === '__new__') {
+      selectEl.value = '';
+      openNewStoreModal();
+    }
+  };
+
+  window.openNewStoreModal = function () {
+    document.getElementById('ns-name').value = '';
+    document.getElementById('new-store-overlay').classList.add('open');
+  };
+  window.closeNewStoreModal = function () {
+    document.getElementById('new-store-overlay').classList.remove('open');
+  };
+  window.submitNewStore = async function () {
+    if (!supabase) return showToast('Not connected to Supabase.');
+    const name = document.getElementById('ns-name').value.trim();
+    if (!name) return showToast('Give this store a name.');
+    const { data, error } = await supabase.from('stores').insert({ name }).select().single();
+    if (error) return showToast('Could not add store: ' + error.message);
+    closeNewStoreModal();
+    await loadStores(data.id);
+  };
 
   async function loadDish() {
     const { data, error } = await supabase

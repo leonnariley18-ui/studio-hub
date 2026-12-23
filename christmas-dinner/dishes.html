@@ -33,7 +33,7 @@
         <div id="add-ingredient-row" class="add-row" style="display:none;">
           <input type="text" id="new-ingredient-name" placeholder="Ingredient name">
           <input type="text" id="new-ingredient-amount" placeholder="Amount (optional)">
-          <select id="new-ingredient-store"><option value="">No store</option></select>
+          <select id="new-ingredient-store" onchange="handleStoreSelect(this)"><option value="">No store</option></select>
           <button class="btn-primary" onclick="submitIngredient()">Add</button>
         </div>
       </section>
@@ -63,6 +63,22 @@
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeWaitsModal()">Cancel</button>
       <button class="btn-primary" onclick="saveWaitsFor()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- New store popup -->
+<div class="modal-overlay" id="new-store-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeNewStoreModal()">✕</button>
+    <h3>New store</h3>
+    <div class="modal-field">
+      <label>Name</label>
+      <input type="text" id="ns-name" placeholder="e.g. Costco">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeNewStoreModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitNewStore()">Add</button>
     </div>
   </div>
 </div>
