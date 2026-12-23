@@ -117,7 +117,7 @@ body {
 .brand-sub { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin: 8px 0 26px; }
 
 .nav-link { color: var(--cream); text-decoration: none; padding: 11px 14px; border-radius: 10px; font-weight: 700; font-size: 15px; }
-.nav-link.active { color: var(--heading); background: var(--cream); }
+.nav-link.active { color: var(--pine); background: var(--cream); }
 
 .tree-wrap { margin-top: auto; position: relative; align-self: center; width: 270px; height: 340px; }
 .tree-glow {
@@ -132,7 +132,7 @@ body {
 }
 
 /* ---------- Main ---------- */
-.main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; overflow-x: hidden; }
 .garland-img { position: absolute; top: -34px; left: -30px; width: calc(100% + 60px); z-index: 2; pointer-events: none; }
 
 .main-grid { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 24px; padding: 200px 40px 24px 48px; min-height: 0; }
@@ -214,10 +214,10 @@ body {
 .dish-name { margin: 4px 0 0; font-family: Fraunces, serif; font-size: 46px; font-weight: 500; letter-spacing: -0.02em; color: var(--heading); line-height: 1; cursor: pointer; }
 .dish-name-input { margin: 4px 0 0; font-family: Fraunces, serif; font-size: 46px; font-weight: 500; letter-spacing: -0.02em; color: var(--heading); line-height: 1; border: none; border-bottom: 2px solid var(--pine); background: transparent; width: 100%; }
 .owner-row { margin-top: 12px; display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 700; color: var(--text); }
-.owner-btn { border: 0; border-radius: 999px; padding: 7px 14px; background: var(--cream); color: var(--text); font: 700 14px 'DM Sans', sans-serif; cursor: pointer; }
+.owner-btn { border: 0; border-radius: 999px; padding: 7px 14px; background: var(--cream); color: var(--pine); font: 700 14px 'DM Sans', sans-serif; cursor: pointer; }
 .owner-btn.active { background: var(--terracotta); color: var(--cream); box-shadow: 0 3px 0 #7A2E1E; }
 
-.dish-progress-card { width: 300px; background: var(--cream); border-radius: 18px; padding: 16px 18px; box-shadow: 0 4px 0 #8AAA9D; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+.dish-progress-card { width: 300px; background: var(--cream); color: var(--pine); border-radius: 18px; padding: 16px 18px; box-shadow: 0 4px 0 #8AAA9D; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
 .progress-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
 
 .dish-body { padding: 26px 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
@@ -315,6 +315,9 @@ body {
 .shop-group-head { display: flex; align-items: baseline; justify-content: space-between; }
 .shop-group-head h2 { margin: 0; font-family: Fraunces, serif; font-size: 22px; font-weight: 500; color: var(--heading); }
 .shop-group-head span { font-size: 13px; color: var(--muted-2); }
+.shop-group-title { display: flex; align-items: baseline; gap: 6px; }
+.group-rename-btn { border: none; background: none; font-size: 13px; cursor: pointer; padding: 0 2px; opacity: 0.6; }
+.group-rename-btn:hover { opacity: 1; }
 
 .shop-gifts-img { position: absolute; right: 24px; bottom: 14px; width: 300px; filter: drop-shadow(0 10px 18px rgba(60,30,10,0.18)); pointer-events: none; z-index: 0; }
 

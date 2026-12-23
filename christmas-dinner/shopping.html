@@ -57,6 +57,22 @@
   </main>
 </div>
 
+<!-- Rename store popup -->
+<div class="modal-overlay" id="rename-store-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeRenameStoreModal()">✕</button>
+    <h3>Rename store</h3>
+    <div class="modal-field">
+      <label>Name</label>
+      <input type="text" id="rs-name" placeholder="Store name">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeRenameStoreModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitRenameStore()">Save</button>
+    </div>
+  </div>
+</div>
+
 <nav class="phone-tabbar">
   <a href="index.html" class="tab-link">🏠<span>Home</span></a>
   <a href="dishes.html" class="tab-link">🍽️<span>Dishes</span></a>

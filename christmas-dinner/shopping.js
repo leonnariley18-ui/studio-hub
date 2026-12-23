@@ -113,7 +113,13 @@
       const boughtCount = g.items.filter(i => i.bought).length;
       return `
         <section class="shop-group">
-          <div class="shop-group-head"><h2>${escapeHtml(g.label)}</h2><span>${boughtCount} of ${g.items.length}</span></div>
+          <div class="shop-group-head">
+            <div class="shop-group-title">
+              <h2>${escapeHtml(g.label)}</h2>
+              ${groupBy === 'store' && g.key !== '__none__' ? `<button class="group-rename-btn" title="Rename store" onclick="openRenameStoreModal('${g.key}', '${escapeHtml(g.label).replace(/'/g, "\\'")}')">✏️</button>` : ''}
+            </div>
+            <span>${boughtCount} of ${g.items.length}</span>
+          </div>
           <div class="dyn-list">
             ${g.items.map(i => `
               <label class="dyn-row ${i.bought ? 'is-done' : ''}">
@@ -128,6 +134,28 @@
       `;
     }).join('')}</div>`;
   }
+
+  let renameStoreTargetId = null;
+  window.openRenameStoreModal = function (storeId, currentName) {
+    renameStoreTargetId = storeId;
+    document.getElementById('rs-name').value = currentName;
+    document.getElementById('rename-store-overlay').classList.add('open');
+  };
+  window.closeRenameStoreModal = function () {
+    renameStoreTargetId = null;
+    document.getElementById('rename-store-overlay').classList.remove('open');
+  };
+  window.submitRenameStore = async function () {
+    if (!renameStoreTargetId) return;
+    if (!supabase) return showToast('Not connected to Supabase.');
+    const name = document.getElementById('rs-name').value.trim();
+    if (!name) return showToast('Give this store a name.');
+    const { error } = await supabase.from('stores').update({ name }).eq('id', renameStoreTargetId);
+    if (error) return showToast('Could not rename store: ' + error.message);
+    closeRenameStoreModal();
+    showToast('Store renamed.');
+    await loadIngredients();
+  };
 
   window.addLooseIngredient = async function (evt) {
     evt.preventDefault();
