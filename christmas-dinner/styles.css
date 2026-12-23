@@ -493,8 +493,13 @@ body {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
-    padding-right: 0;
+    padding: 0;
+    width: auto;
+    min-width: 0;
   }
+  .ros-time-group, .dinner-time-group { gap: 2px; }
+  .ros-time-group select, .dinner-time-group select { margin-left: 1px; }
+  .ros-row { gap: 6px; }
 
   /* Run-of-show row: stack into a card instead of squeezing everything
      onto one line — a long step name was wrapping for several lines
