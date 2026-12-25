@@ -166,13 +166,14 @@
       el.innerHTML = `<div class="dyn-empty">No timelines yet.</div>`;
       return;
     }
-    el.innerHTML = timelines.map(tl => {
+    const ordered = [...timelines].sort((a, b) => (a.completed === b.completed) ? 0 : (a.completed ? 1 : -1));
+    el.innerHTML = ordered.map(tl => {
       const p = progressFor(tl.id);
       const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
       const selected = tl.id === selectedId;
       return `
-        <button class="tl-card ${selected ? 'tl-card-selected' : ''}" onclick="selectTimeline('${tl.id}')">
-          <span class="tl-card-type">${TYPE_LABEL[tl.type]}${tl.style === 'checklist' ? ' · Checklist' : ' · Run of show'}</span>
+        <button class="tl-card ${selected ? 'tl-card-selected' : ''} ${tl.completed ? 'tl-card-completed' : ''}" onclick="selectTimeline('${tl.id}')">
+          <span class="tl-card-type">${TYPE_LABEL[tl.type]}${tl.style === 'checklist' ? ' · Checklist' : ' · Run of show'}${tl.completed ? ' · 🔒 Completed' : ''}</span>
           <span class="tl-card-name">${escapeHtml(tl.name)}</span>
           <span class="tl-card-bar"><span style="width:${pct}%"></span></span>
           <span class="tl-card-count">${p.done} of ${p.total}</span>
@@ -201,7 +202,7 @@
       return;
     }
     el.innerHTML = tl.style === 'checklist' ? renderChecklist(tl, its) : renderRunOfShow(tl, its);
-    if (tl.style === 'runofshow') wireSortable(tl.id);
+    if (tl.style === 'runofshow' && !tl.completed) wireSortable(tl.id);
   }
 
   function dayLabel(tl) {
@@ -212,22 +213,46 @@
 
   function renderEmptyTimeline(tl) {
     return `
-      <section class="tl-panel">
+      <section class="tl-panel ${tl.completed ? 'tl-panel-locked' : ''}">
         <div class="tl-panel-head">
           <div>
-            <div class="tl-eyebrow">${TYPE_LABEL[tl.type]} · ${STYLE_LABEL[tl.style]}${dayLabel(tl)}</div>
-            <h2 id="tl-name-${tl.id}" class="tl-name" title="Click to rename" onclick="editTimelineName('${tl.id}')">${escapeHtml(tl.name)}</h2>
+            <div class="tl-eyebrow">${TYPE_LABEL[tl.type]} · ${STYLE_LABEL[tl.style]}${dayLabel(tl)}${tl.completed ? ' · <span class="completed-tag">🔒 Completed</span>' : ''}</div>
+            ${renderTimelineNameHeading(tl)}
           </div>
-          <button class="tl-delete-btn laptop-only" title="Delete timeline" onclick="openDeleteTimelineModal('${tl.id}')">🗑</button>
+          <div class="group-by-row">
+            ${renderCompleteToggle(tl)}
+            <button class="tl-delete-btn laptop-only" title="Delete timeline" onclick="openDeleteTimelineModal('${tl.id}')">🗑</button>
+          </div>
         </div>
         <div class="tl-empty">
           <div class="tl-empty-icon">❄️</div>
           <div>Nothing on this timeline yet.</div>
-          <button class="btn-primary" onclick="openAddItemsModal()">+ Add tasks</button>
+          ${tl.completed ? '' : '<button class="btn-primary" onclick="openAddItemsModal()">+ Add tasks</button>'}
         </div>
       </section>
     `;
   }
+
+  function renderTimelineNameHeading(tl) {
+    if (tl.completed) {
+      return `<h2 id="tl-name-${tl.id}" class="tl-name tl-name-locked">${escapeHtml(tl.name)}</h2>`;
+    }
+    return `<h2 id="tl-name-${tl.id}" class="tl-name" title="Click to rename" onclick="editTimelineName('${tl.id}')">${escapeHtml(tl.name)}</h2>`;
+  }
+
+  function renderCompleteToggle(tl) {
+    return tl.completed
+      ? `<button class="group-btn reopen-btn" onclick="toggleTimelineCompleted('${tl.id}', false)">↺ Reopen</button>`
+      : `<button class="group-btn complete-btn" onclick="toggleTimelineCompleted('${tl.id}', true)">✓ Mark complete</button>`;
+  }
+
+  window.toggleTimelineCompleted = async function (id, completed) {
+    if (!supabase) return showToast('Not connected to Supabase.');
+    const { error } = await supabase.from('timelines').update({ completed }).eq('id', id);
+    if (error) return showToast('Could not update: ' + error.message);
+    showToast(completed ? 'Timeline marked complete.' : 'Timeline reopened.');
+    await loadAll();
+  };
 
   function computeChecklistGroups(tl, its) {
     const groupBy = tl.group_by || 'dish';
@@ -268,42 +293,46 @@
     const groupBy = tl.group_by || 'dish';
     const groupOptions = tl.type === 'shopping' ? ['dish', 'store', 'none'] : ['dish', 'none'];
     const groups = computeChecklistGroups(tl, its);
+    const locked = !!tl.completed;
 
     return `
-      <section class="tl-panel">
+      <section class="tl-panel ${locked ? 'tl-panel-locked' : ''}">
         <div class="tl-panel-head">
           <div>
-            <div class="tl-eyebrow">${TYPE_LABEL[tl.type]} · ${STYLE_LABEL[tl.style]}${dayLabel(tl)}</div>
-            <h2 id="tl-name-${tl.id}" class="tl-name" title="Click to rename" onclick="editTimelineName('${tl.id}')">${escapeHtml(tl.name)}</h2>
+            <div class="tl-eyebrow">${TYPE_LABEL[tl.type]} · ${STYLE_LABEL[tl.style]}${dayLabel(tl)}${locked ? ' · <span class="completed-tag">🔒 Completed</span>' : ''}</div>
+            ${renderTimelineNameHeading(tl)}
           </div>
           <div class="group-by-row">
-            Group by
-            ${groupOptions.map(g => `<button class="group-btn ${groupBy === g ? 'active' : ''}" onclick="setTimelineGroupBy('${tl.id}','${g}')">${g === 'dish' ? 'Dish' : g === 'store' ? 'Store' : 'None'}</button>`).join('')}
+            ${locked ? '' : `Group by ${groupOptions.map(g => `<button class="group-btn ${groupBy === g ? 'active' : ''}" onclick="setTimelineGroupBy('${tl.id}','${g}')">${g === 'dish' ? 'Dish' : g === 'store' ? 'Store' : 'None'}</button>`).join('')}`}
             <button class="print-btn laptop-only" onclick="printTimelineChecklist('${tl.id}')">Print</button>
+            ${renderCompleteToggle(tl)}
             <button class="tl-delete-btn laptop-only" title="Delete timeline" onclick="openDeleteTimelineModal('${tl.id}')">🗑</button>
           </div>
         </div>
         ${groups.map(g => `
           <div class="tl-group">
             ${g.label ? `<div class="tl-group-label">${escapeHtml(g.label)}</div>` : ''}
-            ${g.its.map(it => renderChecklistRow(it)).join('')}
+            ${g.its.map(it => renderChecklistRow(it, locked)).join('')}
           </div>
         `).join('')}
-        <button class="add-dashed-btn" onclick="openAddItemsModal()">+ Add tasks to this timeline</button>
+        ${locked ? '' : `<button class="add-dashed-btn" onclick="openAddItemsModal()">+ Add tasks to this timeline</button>`}
       </section>
     `;
   }
 
-  function renderChecklistRow(it) {
+  function renderChecklistRow(it, locked) {
     const r = resolveRef(it);
     if (!r.obj) return '';
+    const removeBtn = locked ? '' : `<button type="button" class="row-remove" title="Remove from timeline" onclick="removeFromTimeline('${it.id}')">×</button>`;
+    const disabledAttr = locked ? 'disabled' : '';
+    const onchangeAttr = (fn) => locked ? '' : `onchange="${fn}"`;
     if (r.kind === 'ingredient') {
       const ing = r.obj;
       return `
-        <label class="dyn-row ${ing.bought ? 'is-done' : ''}">
-          <input type="checkbox" ${ing.bought ? 'checked' : ''} onchange="toggleIngredientBought('${ing.id}', this.checked)">
+        <label class="dyn-row ${ing.bought ? 'is-done' : ''} ${locked ? 'dyn-row-frozen' : ''}">
+          <input type="checkbox" ${ing.bought ? 'checked' : ''} ${disabledAttr} ${onchangeAttr(`toggleIngredientBought('${ing.id}', this.checked)`)}>
           <span class="dyn-row-name">${escapeHtml(ing.name)}${ing.amount ? ` <span class="dyn-row-amount">(${escapeHtml(ing.amount)})</span>` : ''}</span>
-          <button type="button" class="row-remove" title="Remove from timeline" onclick="removeFromTimeline('${it.id}')">×</button>
+          ${removeBtn}
         </label>
       `;
     }
@@ -320,26 +349,26 @@
             <span class="lock-icon">🔒</span>
             <span class="dyn-row-name">${escapeHtml(t.name)}</span>
             <span class="waiting-text">Waiting on: ${waitingNames.map(escapeHtml).join(', ')}</span>
-            <button type="button" class="row-remove" title="Remove from timeline" onclick="removeFromTimeline('${it.id}')">×</button>
+            ${removeBtn}
           </div>
         `;
       }
       return `
-        <label class="dyn-row ${t.done ? 'is-done' : ''}">
-          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${t.id}', this.checked)">
+        <label class="dyn-row ${t.done ? 'is-done' : ''} ${locked ? 'dyn-row-frozen' : ''}">
+          <input type="checkbox" ${t.done ? 'checked' : ''} ${disabledAttr} ${onchangeAttr(`toggleTaskDone('${t.id}', this.checked)`)}>
           <span class="dyn-row-name">${escapeHtml(t.name)}</span>
           ${t.flagged ? `<span class="flag-badge">✅⚠️</span>` : ''}
-          <button type="button" class="row-remove" title="Remove from timeline" onclick="removeFromTimeline('${it.id}')">×</button>
+          ${removeBtn}
         </label>
       `;
     }
     // goal
     const d = r.obj;
     return `
-      <label class="dyn-row ${d.goal_done ? 'is-done' : ''}">
-        <input type="checkbox" ${d.goal_done ? 'checked' : ''} onchange="toggleGoalDone('${d.id}', this.checked)">
+      <label class="dyn-row ${d.goal_done ? 'is-done' : ''} ${locked ? 'dyn-row-frozen' : ''}">
+        <input type="checkbox" ${d.goal_done ? 'checked' : ''} ${disabledAttr} ${onchangeAttr(`toggleGoalDone('${d.id}', this.checked)`)}>
         <span class="dyn-row-name">${escapeHtml(d.goal_name)}</span>
-        <button type="button" class="row-remove" title="Remove from timeline" onclick="removeFromTimeline('${it.id}')">×</button>
+        ${removeBtn}
       </label>
     `;
   }
@@ -374,44 +403,46 @@
 
   // ---------- Run of show ----------
   function renderRunOfShow(tl, its) {
-    const sorted = [...its].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    const locked = !!tl.completed;
     return `
-      <section class="tl-panel">
+      <section class="tl-panel ${locked ? 'tl-panel-locked' : ''}">
         <div class="tl-panel-head">
           <div>
-            <div class="tl-eyebrow">${TYPE_LABEL[tl.type]} · ${STYLE_LABEL[tl.style]}${dayLabel(tl)}</div>
-            <h2 id="tl-name-${tl.id}" class="tl-name" title="Click to rename" onclick="editTimelineName('${tl.id}')">${escapeHtml(tl.name)}</h2>
+            <div class="tl-eyebrow">${TYPE_LABEL[tl.type]} · ${STYLE_LABEL[tl.style]}${dayLabel(tl)}${locked ? ' · <span class="completed-tag">🔒 Completed</span>' : ''}</div>
+            ${renderTimelineNameHeading(tl)}
           </div>
           <div class="group-by-row">
-            <button class="group-btn laptop-only" onclick="sortRunOfShowByTime('${tl.id}')">Sort by time</button>
+            ${locked ? '' : `<button class="group-btn laptop-only" onclick="sortRunOfShowByTime('${tl.id}')">Sort by time</button>`}
             <button class="print-btn laptop-only" onclick="printTimelineRunOfShow('${tl.id}')">Print</button>
+            ${renderCompleteToggle(tl)}
             <button class="tl-delete-btn laptop-only" title="Delete timeline" onclick="openDeleteTimelineModal('${tl.id}')">🗑</button>
             <span class="phone-note">Edit this on your laptop.</span>
           </div>
         </div>
         <div id="ros-rows" class="ros-rows" data-timeline="${tl.id}">
-          ${its.map(it => renderRosRow(it)).join('')}
+          ${its.map(it => renderRosRow(it, locked)).join('')}
         </div>
-        <button class="add-dashed-btn" onclick="openAddItemsModal()">+ Add tasks</button>
+        ${locked ? '' : `<button class="add-dashed-btn" onclick="openAddItemsModal()">+ Add tasks</button>`}
         <div class="ros-footer">
           <label class="ros-footer-toggle">
-            <input type="checkbox" ${tl.end_with_dinner ? 'checked' : ''} onchange="toggleEndWithDinner('${tl.id}', this.checked)">
+            <input type="checkbox" ${tl.end_with_dinner ? 'checked' : ''} ${locked ? 'disabled' : `onchange="toggleEndWithDinner('${tl.id}', this.checked)"`}>
             End with <span class="script-text">Dinner is served</span> at
           </label>
-          ${renderTimePicker('dinner-time-group', `data-tl="${tl.id}"`, tl.dinner_time, 'handleDinnerTimeChange(this)')}
+          <span class="${locked ? 'ros-locked-field' : ''}">${renderTimePicker('dinner-time-group', `data-tl="${tl.id}"`, tl.dinner_time, 'handleDinnerTimeChange(this)')}</span>
         </div>
       </section>
     `;
   }
 
-  function renderRosRow(it) {
+  function renderRosRow(it, locked) {
     const r = resolveRef(it);
     if (!r.obj) return '';
     const name = r.kind === 'ingredient' ? r.obj.name : r.kind === 'task' ? r.obj.name : r.obj.goal_name;
     const emoji = r.kind === 'goal' ? r.obj.emoji : (r.kind === 'task' && r.obj.dish_id ? (dishById(r.obj.dish_id) || {}).emoji : null);
+    const removeBtn = locked ? '' : `<button type="button" class="row-remove ros-remove" title="Remove from timeline" onclick="removeFromTimeline('${it.id}')">×</button>`;
     return `
-      <div class="ros-row" data-id="${it.id}">
-        <span class="ros-drag laptop-only">⠿</span>
+      <div class="ros-row ${locked ? 'ros-row-locked' : ''}" data-id="${it.id}">
+        ${locked ? '' : '<span class="ros-drag laptop-only">⠿</span>'}
         <span class="ros-emoji">${emoji || '✨'}</span>
         <span class="ros-step">${escapeHtml(name)}</span>
         ${renderTimePicker('ros-time-group', `data-item="${it.id}"`, it.time, 'handleRosTimeChange(this)')}
@@ -428,7 +459,7 @@
           ${places.map(p => `<option value="${p.id}" ${it.place_id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
           <option value="__new__">+ Add new place…</option>
         </select>
-        <button type="button" class="row-remove ros-remove" title="Remove from timeline" onclick="removeFromTimeline('${it.id}')">×</button>
+        ${removeBtn}
       </div>
     `;
   }
