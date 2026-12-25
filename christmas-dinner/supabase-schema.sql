@@ -46,6 +46,7 @@ create table if not exists xmas_dinner.dishes (
 );
 
 alter table xmas_dinner.dishes add column if not exists recipe_photo_url text;
+alter table xmas_dinner.timelines add column if not exists completed boolean not null default false;
 
 -- ---------- Timelines (shopping/prep/cooking; checklist or run-of-show) ----------
 
@@ -59,6 +60,7 @@ create table if not exists xmas_dinner.timelines (
   end_with_dinner boolean not null default false,
   dinner_time text not null default '4:00',
   sort_order int not null default 0,
+  completed boolean not null default false,
   created_at timestamptz not null default now()
 );
 
