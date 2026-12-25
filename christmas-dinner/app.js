@@ -98,12 +98,13 @@
     el.innerHTML = dishes.map(d => {
       const p = dishProgress(d);
       const who = d.people ? escapeHtml(d.people.name) : '';
+      const complete = p.donePct === 100;
       return `
-        <a href="dishes.html?id=${d.id}" class="dish-tile">
+        <a href="dishes.html?id=${d.id}" class="dish-tile ${complete ? 'dish-tile-complete' : ''}">
           <div class="dish-tile-top">
             <span class="emoji">${d.emoji}</span>
             <span class="name">${escapeHtml(d.name)}</span>
-            ${who ? `<span class="who">${who}</span>` : ''}
+            ${complete ? `<span class="dish-tile-done-badge" title="Done">✓</span>` : (who ? `<span class="who">${who}</span>` : '')}
           </div>
           <div class="dish-bars">
             <div class="bar-track"><div class="bar-fill bought" style="width:${p.boughtPct}%"></div></div>
