@@ -14,6 +14,7 @@
 
   let ingredients = [];
   let groupBy = 'store'; // matches the mockup's default
+  let appLocked = false;
 
   document.addEventListener('DOMContentLoaded', () => {
     renderShopSparks();
@@ -25,16 +26,17 @@
       document.getElementById('shop-groups').innerHTML = `<div class="dyn-empty">Not connected to Supabase.</div>`;
       return;
     }
-    const { data, error } = await supabase
-      .from('ingredients')
-      .select('*, dishes(id, name, emoji), stores(id, name)')
-      .order('name');
+    const [ingRes, settingsRes] = await Promise.all([
+      supabase.from('ingredients').select('*, dishes(id, name, emoji), stores(id, name)').order('name'),
+      supabase.from('app_settings').select('locked').eq('id', 1).maybeSingle()
+    ]);
 
-    if (error) {
-      document.getElementById('shop-groups').innerHTML = `<div class="dyn-empty">Could not load ingredients: ${escapeHtml(error.message)}</div>`;
+    if (ingRes.error) {
+      document.getElementById('shop-groups').innerHTML = `<div class="dyn-empty">Could not load ingredients: ${escapeHtml(ingRes.error.message)}</div>`;
       return;
     }
-    ingredients = data || [];
+    ingredients = ingRes.data || [];
+    appLocked = !!(settingsRes.data && settingsRes.data.locked);
     renderAll();
   }
 
@@ -42,6 +44,17 @@
     renderStat();
     renderGroupButtons();
     renderGroups();
+    renderLockBanner();
+  }
+
+  function renderLockBanner() {
+    const el = document.getElementById('lock-banner');
+    if (el) el.style.display = appLocked ? 'flex' : 'none';
+    document.querySelectorAll('.theme-toggle, .theme-toggle-phone').forEach(btn => {
+      btn.classList.toggle('app-locked', appLocked);
+    });
+    const form = document.getElementById('add-loose-form');
+    if (form) form.style.display = appLocked ? 'none' : '';
   }
 
   function renderStat() {
@@ -116,14 +129,14 @@
           <div class="shop-group-head">
             <div class="shop-group-title">
               <h2>${escapeHtml(g.label)}</h2>
-              ${groupBy === 'store' && g.key !== '__none__' ? `<button class="group-rename-btn" title="Rename store" onclick="openRenameStoreModal('${g.key}', '${escapeHtml(g.label).replace(/'/g, "\\'")}')">✏️</button>` : ''}
+              ${!appLocked && groupBy === 'store' && g.key !== '__none__' ? `<button class="group-rename-btn" title="Rename store" onclick="openRenameStoreModal('${g.key}', '${escapeHtml(g.label).replace(/'/g, "\\'")}')">✏️</button>` : ''}
             </div>
             <span>${boughtCount} of ${g.items.length}</span>
           </div>
           <div class="dyn-list">
             ${g.items.map(i => `
-              <label class="dyn-row ${i.bought ? 'is-done' : ''}">
-                <input type="checkbox" ${i.bought ? 'checked' : ''} onchange="toggleBought('${i.id}', this.checked)">
+              <label class="dyn-row ${i.bought ? 'is-done' : ''} ${appLocked ? 'dyn-row-frozen' : ''}">
+                <input type="checkbox" ${i.bought ? 'checked' : ''} ${appLocked ? 'disabled' : `onchange="toggleBought('${i.id}', this.checked)"`}>
                 <span class="dyn-row-name">${escapeHtml(i.name)}${i.amount ? ` <span class="dyn-row-amount">(${escapeHtml(i.amount)})</span>` : ''}</span>
                 ${groupBy !== 'store' && i.stores ? `<span class="store-tag">${escapeHtml(i.stores.name)}</span>` : ''}
                 ${groupBy !== 'dish' && i.dishes ? `<span class="store-tag">${i.dishes.emoji} ${escapeHtml(i.dishes.name)}</span>` : ''}

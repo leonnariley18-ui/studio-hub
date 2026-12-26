@@ -23,6 +23,7 @@
   let selectedId = null;
   let newTimelineDraft = { type: 'shopping', style: 'checklist' };
   let addItemsCheckedIds = new Set();
+  let appLocked = false;
 
   document.addEventListener('DOMContentLoaded', () => {
     setupBulbGlows();
@@ -74,7 +75,7 @@
       document.getElementById('tl-list').innerHTML = `<div class="dyn-empty">Not connected to Supabase.</div>`;
       return;
     }
-    const [tl, dh, tk, ing, pl, st, pp, it] = await Promise.all([
+    const [tl, dh, tk, ing, pl, st, pp, it, settings] = await Promise.all([
       supabase.from('timelines').select('*').order('sort_order'),
       supabase.from('dishes').select('*'),
       supabase.from('tasks').select('*'),
@@ -82,7 +83,8 @@
       supabase.from('places').select('*').order('name'),
       supabase.from('stores').select('*').order('name'),
       supabase.from('people').select('*'),
-      supabase.from('timeline_items').select('*').order('sort_order')
+      supabase.from('timeline_items').select('*').order('sort_order'),
+      supabase.from('app_settings').select('locked').eq('id', 1).maybeSingle()
     ]);
     const err = tl.error || dh.error || tk.error || ing.error || pl.error || st.error || pp.error || it.error;
     if (err) {
@@ -97,6 +99,7 @@
     stores = st.data || [];
     people = pp.data || [];
     items = it.data || [];
+    appLocked = !!(settings.data && settings.data.locked);
     if (!selectedId && timelines.length) selectedId = timelines[0].id;
     renderAll();
   }
@@ -104,6 +107,17 @@
   function renderAll() {
     renderTimelineList();
     renderDetail();
+    renderLockBanner();
+  }
+
+  function renderLockBanner() {
+    const el = document.getElementById('lock-banner');
+    if (el) el.style.display = appLocked ? 'flex' : 'none';
+    document.querySelectorAll('.theme-toggle, .theme-toggle-phone').forEach(btn => {
+      btn.classList.toggle('app-locked', appLocked);
+    });
+    const newBtn = document.getElementById('new-timeline-btn');
+    if (newBtn) newBtn.style.display = appLocked ? 'none' : '';
   }
 
   // ---------- Helpers over the loaded data ----------
@@ -171,9 +185,10 @@
       const p = progressFor(tl.id);
       const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
       const selected = tl.id === selectedId;
+      const locked = !!tl.completed || appLocked;
       return `
-        <button class="tl-card ${selected ? 'tl-card-selected' : ''} ${tl.completed ? 'tl-card-completed' : ''}" onclick="selectTimeline('${tl.id}')">
-          <span class="tl-card-type">${TYPE_LABEL[tl.type]}${tl.style === 'checklist' ? ' · Checklist' : ' · Run of show'}${tl.completed ? ' · 🔒 Completed' : ''}</span>
+        <button class="tl-card ${selected ? 'tl-card-selected' : ''} ${locked ? 'tl-card-completed' : ''}" onclick="selectTimeline('${tl.id}')">
+          <span class="tl-card-type">${TYPE_LABEL[tl.type]}${tl.style === 'checklist' ? ' · Checklist' : ' · Run of show'}${locked ? ' · 🔒 Completed' : ''}</span>
           <span class="tl-card-name">${escapeHtml(tl.name)}</span>
           <span class="tl-card-bar"><span style="width:${pct}%"></span></span>
           <span class="tl-card-count">${p.done} of ${p.total}</span>
@@ -202,7 +217,7 @@
       return;
     }
     el.innerHTML = tl.style === 'checklist' ? renderChecklist(tl, its) : renderRunOfShow(tl, its);
-    if (tl.style === 'runofshow' && !tl.completed) wireSortable(tl.id);
+    if (tl.style === 'runofshow' && !tl.completed && !appLocked) wireSortable(tl.id);
   }
 
   function dayLabel(tl) {
@@ -212,35 +227,37 @@
   }
 
   function renderEmptyTimeline(tl) {
+    const locked = !!tl.completed || appLocked;
     return `
-      <section class="tl-panel ${tl.completed ? 'tl-panel-locked' : ''}">
+      <section class="tl-panel ${locked ? 'tl-panel-locked' : ''}">
         <div class="tl-panel-head">
           <div>
-            <div class="tl-eyebrow">${TYPE_LABEL[tl.type]} · ${STYLE_LABEL[tl.style]}${dayLabel(tl)}${tl.completed ? ' · <span class="completed-tag">🔒 Completed</span>' : ''}</div>
+            <div class="tl-eyebrow">${TYPE_LABEL[tl.type]} · ${STYLE_LABEL[tl.style]}${dayLabel(tl)}${locked ? ' · <span class="completed-tag">🔒 Completed</span>' : ''}</div>
             ${renderTimelineNameHeading(tl)}
           </div>
           <div class="group-by-row">
             ${renderCompleteToggle(tl)}
-            <button class="tl-delete-btn laptop-only" title="Delete timeline" onclick="openDeleteTimelineModal('${tl.id}')">🗑</button>
+            ${appLocked ? '' : `<button class="tl-delete-btn laptop-only" title="Delete timeline" onclick="openDeleteTimelineModal('${tl.id}')">🗑</button>`}
           </div>
         </div>
         <div class="tl-empty">
           <div class="tl-empty-icon">❄️</div>
           <div>Nothing on this timeline yet.</div>
-          ${tl.completed ? '' : '<button class="btn-primary" onclick="openAddItemsModal()">+ Add tasks</button>'}
+          ${locked ? '' : '<button class="btn-primary" onclick="openAddItemsModal()">+ Add tasks</button>'}
         </div>
       </section>
     `;
   }
 
   function renderTimelineNameHeading(tl) {
-    if (tl.completed) {
+    if (tl.completed || appLocked) {
       return `<h2 id="tl-name-${tl.id}" class="tl-name tl-name-locked">${escapeHtml(tl.name)}</h2>`;
     }
     return `<h2 id="tl-name-${tl.id}" class="tl-name" title="Click to rename" onclick="editTimelineName('${tl.id}')">${escapeHtml(tl.name)}</h2>`;
   }
 
   function renderCompleteToggle(tl) {
+    if (appLocked) return tl.completed ? `<span class="group-btn reopen-btn" style="opacity:0.6;pointer-events:none;">🔒 Completed</span>` : '';
     return tl.completed
       ? `<button class="group-btn reopen-btn" onclick="toggleTimelineCompleted('${tl.id}', false)">↺ Reopen</button>`
       : `<button class="group-btn complete-btn" onclick="toggleTimelineCompleted('${tl.id}', true)">✓ Mark complete</button>`;
@@ -293,7 +310,7 @@
     const groupBy = tl.group_by || 'dish';
     const groupOptions = tl.type === 'shopping' ? ['dish', 'store', 'none'] : ['dish', 'none'];
     const groups = computeChecklistGroups(tl, its);
-    const locked = !!tl.completed;
+    const locked = !!tl.completed || appLocked;
 
     return `
       <section class="tl-panel ${locked ? 'tl-panel-locked' : ''}">
@@ -306,7 +323,7 @@
             ${locked ? '' : `Group by ${groupOptions.map(g => `<button class="group-btn ${groupBy === g ? 'active' : ''}" onclick="setTimelineGroupBy('${tl.id}','${g}')">${g === 'dish' ? 'Dish' : g === 'store' ? 'Store' : 'None'}</button>`).join('')}`}
             <button class="print-btn laptop-only" onclick="printTimelineChecklist('${tl.id}')">Print</button>
             ${renderCompleteToggle(tl)}
-            <button class="tl-delete-btn laptop-only" title="Delete timeline" onclick="openDeleteTimelineModal('${tl.id}')">🗑</button>
+            ${appLocked ? '' : `<button class="tl-delete-btn laptop-only" title="Delete timeline" onclick="openDeleteTimelineModal('${tl.id}')">🗑</button>`}
           </div>
         </div>
         ${groups.map(g => `
@@ -403,7 +420,7 @@
 
   // ---------- Run of show ----------
   function renderRunOfShow(tl, its) {
-    const locked = !!tl.completed;
+    const locked = !!tl.completed || appLocked;
     return `
       <section class="tl-panel ${locked ? 'tl-panel-locked' : ''}">
         <div class="tl-panel-head">
@@ -415,7 +432,7 @@
             ${locked ? '' : `<button class="group-btn laptop-only" onclick="sortRunOfShowByTime('${tl.id}')">Sort by time</button>`}
             <button class="print-btn laptop-only" onclick="printTimelineRunOfShow('${tl.id}')">Print</button>
             ${renderCompleteToggle(tl)}
-            <button class="tl-delete-btn laptop-only" title="Delete timeline" onclick="openDeleteTimelineModal('${tl.id}')">🗑</button>
+            ${appLocked ? '' : `<button class="tl-delete-btn laptop-only" title="Delete timeline" onclick="openDeleteTimelineModal('${tl.id}')">🗑</button>`}
             <span class="phone-note">Edit this on your laptop.</span>
           </div>
         </div>

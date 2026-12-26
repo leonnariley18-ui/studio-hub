@@ -17,6 +17,7 @@
   let people = [];
   let stores = [];
   let waitsTarget = null; // { kind: 'task'|'goal', id: <task id, or dish id for the goal> }
+  let appLocked = false;
 
   document.addEventListener('DOMContentLoaded', boot);
 
@@ -29,8 +30,13 @@
       document.getElementById('dish-header').innerHTML = `<div class="dish-not-found">Not connected to Supabase.</div>`;
       return;
     }
-    await Promise.all([loadPeople(), loadStores()]);
+    await Promise.all([loadPeople(), loadStores(), loadAppSettings()]);
     await loadDish();
+  }
+
+  async function loadAppSettings() {
+    const { data } = await supabase.from('app_settings').select('locked').eq('id', 1).maybeSingle();
+    appLocked = !!(data && data.locked);
   }
 
   async function loadPeople() {
@@ -117,6 +123,19 @@
     renderIngredients();
     renderTasks();
     renderGoalCard();
+    renderLockBanner();
+  }
+
+  function renderLockBanner() {
+    const el = document.getElementById('lock-banner');
+    if (el) el.style.display = appLocked ? 'flex' : 'none';
+    document.querySelectorAll('.theme-toggle, .theme-toggle-phone').forEach(btn => {
+      btn.classList.toggle('app-locked', appLocked);
+    });
+    const addIng = document.getElementById('add-ingredient-toggle-btn');
+    const addTask = document.getElementById('add-task-toggle-btn');
+    if (addIng) addIng.style.display = appLocked ? 'none' : '';
+    if (addTask) addTask.style.display = appLocked ? 'none' : '';
   }
 
   // ---------- Progress ----------
@@ -141,16 +160,20 @@
       <div class="dish-header-row">
         <div class="dish-emoji-tile">${dish.emoji}</div>
         <div class="dish-title-col">
-          <h1 id="dish-name" class="dish-name" onclick="editDishName()">${escapeHtml(dish.name)}</h1>
+          <h1 id="dish-name" class="dish-name" ${appLocked ? '' : 'onclick="editDishName()"'}>${escapeHtml(dish.name)}</h1>
           <div class="owner-row laptop-only">Made by
-            ${people.map(p2 => `<button class="owner-btn ${dish.owner_id === p2.id ? 'active' : ''}" onclick="setOwner('${p2.id}')">${escapeHtml(p2.name)}</button>`).join('')}
+            ${people.map(p2 => `<button class="owner-btn ${dish.owner_id === p2.id ? 'active' : ''}" ${appLocked ? 'disabled' : `onclick="setOwner('${p2.id}')"`}>${escapeHtml(p2.name)}</button>`).join('')}
           </div>
           <div class="phone-note">Edit this on your laptop.</div>
           <div class="recipe-photo-row">
-            ${dish.recipe_photo_url
-              ? `<img src="${escapeHtml(dish.recipe_photo_url)}" class="recipe-thumb" alt="Recipe photo" onclick="openRecipeLightbox()">
-                 <button type="button" class="recipe-remove-btn" title="Remove recipe photo" onclick="removeRecipePhoto()">×</button>`
-              : `<label class="recipe-add-btn">+ Recipe photo<input type="file" accept="image/*" style="display:none" onchange="handleRecipePhotoUpload(event)"></label>`}
+            ${appLocked
+              ? (dish.recipe_photo_url
+                  ? `<img src="${escapeHtml(dish.recipe_photo_url)}" class="recipe-thumb" alt="Recipe photo" onclick="openRecipeLightbox()"><span style="font-size:12px;color:var(--muted-2);">🔒 Locked</span>`
+                  : `<span style="font-size:12px;color:var(--muted-2);">🔒 Recipe photo locked</span>`)
+              : (dish.recipe_photo_url
+                  ? `<img src="${escapeHtml(dish.recipe_photo_url)}" class="recipe-thumb" alt="Recipe photo" onclick="openRecipeLightbox()">
+                     <button type="button" class="recipe-remove-btn" title="Remove recipe photo" onclick="removeRecipePhoto()">×</button>`
+                  : `<label class="recipe-add-btn">+ Recipe photo<input type="file" accept="image/*" style="display:none" onchange="handleRecipePhotoUpload(event)"></label>`)}
           </div>
         </div>
         <div class="dish-progress-card">
@@ -227,15 +250,15 @@
     }
     el.innerHTML = ingredients.map(i => {
       return `
-        <label class="dyn-row ${i.bought ? 'is-done' : ''}">
-          <input type="checkbox" ${i.bought ? 'checked' : ''} onchange="toggleIngredientBought('${i.id}', this.checked)">
+        <label class="dyn-row ${i.bought ? 'is-done' : ''} ${appLocked ? 'dyn-row-frozen' : ''}">
+          <input type="checkbox" ${i.bought ? 'checked' : ''} ${appLocked ? 'disabled' : `onchange="toggleIngredientBought('${i.id}', this.checked)"`}>
           <span class="dyn-row-name">${escapeHtml(i.name)}${i.amount ? ` <span class="dyn-row-amount">(${escapeHtml(i.amount)})</span>` : ''}</span>
-          <select class="store-tag-select" onclick="event.stopPropagation()" onchange="handleIngredientStoreSelect('${i.id}', this)">
+          <select class="store-tag-select" ${appLocked ? 'disabled' : `onclick="event.stopPropagation()" onchange="handleIngredientStoreSelect('${i.id}', this)"`}>
             <option value="">No store</option>
             ${stores.map(s => `<option value="${s.id}" ${i.store_id === s.id ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
-            <option value="__new__">+ Add new store…</option>
+            ${appLocked ? '' : '<option value="__new__">+ Add new store…</option>'}
           </select>
-          <button type="button" class="row-remove" onclick="deleteIngredient('${i.id}')">×</button>
+          ${appLocked ? '' : `<button type="button" class="row-remove" onclick="deleteIngredient('${i.id}')">×</button>`}
         </label>
       `;
     }).join('');
@@ -319,17 +342,17 @@
       const locked = !t.done && !ready;
       const waitingText = locked ? waitingOnLabel(t.waits_for, ingredientsById, tasksById) : '';
       return `
-        <div class="dyn-row task-row ${t.done ? 'is-done' : ''} ${locked ? 'is-locked' : ''}">
+        <div class="dyn-row task-row ${t.done ? 'is-done' : ''} ${locked ? 'is-locked' : ''} ${appLocked ? 'dyn-row-frozen' : ''}">
           ${locked
             ? `<span class="lock-icon" title="Locked">🔒</span>`
-            : `<input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${t.id}', this.checked)">`}
+            : `<input type="checkbox" ${t.done ? 'checked' : ''} ${appLocked ? 'disabled' : `onchange="toggleTaskDone('${t.id}', this.checked)"`}>`}
           <div class="task-row-main">
             <span class="dyn-row-name">${escapeHtml(t.name)}</span>
             ${waitingText ? `<div class="waiting-text">${escapeHtml(waitingText)}</div>` : ''}
             ${t.flagged ? `<div class="recheck-flag">⚠️ Dependency reopened — recheck this</div>` : ''}
           </div>
-          <button type="button" class="waits-edit-btn laptop-only" title="Set waits-for" onclick="openWaitsModal('task', '${t.id}')">⛓</button>
-          <button type="button" class="row-remove" onclick="deleteTask('${t.id}')">×</button>
+          ${appLocked ? '' : `<button type="button" class="waits-edit-btn laptop-only" title="Set waits-for" onclick="openWaitsModal('task', '${t.id}')">⛓</button>
+          <button type="button" class="row-remove" onclick="deleteTask('${t.id}')">×</button>`}
         </div>
       `;
     }).join('');
@@ -385,8 +408,8 @@
           </div>
           ${locked
             ? `<span class="lock-icon" title="Locked">🔒</span>`
-            : `<input type="checkbox" ${dish.goal_done ? 'checked' : ''} onchange="toggleGoalDone(this.checked)">`}
-          <button type="button" class="waits-edit-btn goal-waits-btn laptop-only" title="Set waits-for" onclick="openWaitsModal('goal', '${dishId}')">⛓</button>
+            : `<input type="checkbox" ${dish.goal_done ? 'checked' : ''} ${appLocked ? 'disabled' : `onchange="toggleGoalDone(this.checked)"`}>`}
+          ${appLocked ? '' : `<button type="button" class="waits-edit-btn goal-waits-btn laptop-only" title="Set waits-for" onclick="openWaitsModal('goal', '${dishId}')">⛓</button>`}
         </div>
       </div>
     `;

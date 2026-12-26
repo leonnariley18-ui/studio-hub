@@ -29,7 +29,7 @@
       <section class="dish-section">
         <h2>Ingredients</h2>
         <div id="ingredient-list" class="dyn-list"></div>
-        <button class="add-dashed-btn" onclick="toggleAddIngredient()">+ Add ingredient</button>
+        <button class="add-dashed-btn" id="add-ingredient-toggle-btn" onclick="toggleAddIngredient()">+ Add ingredient</button>
         <div id="add-ingredient-row" class="add-row" style="display:none;">
           <input type="text" id="new-ingredient-name" placeholder="Ingredient name">
           <input type="text" id="new-ingredient-amount" placeholder="Amount (optional)">
@@ -41,7 +41,7 @@
       <section class="dish-section">
         <h2>Tasks</h2>
         <div id="task-list" class="dyn-list"></div>
-        <button class="add-dashed-btn" onclick="toggleAddTask()">+ Add task</button>
+        <button class="add-dashed-btn" id="add-task-toggle-btn" onclick="toggleAddTask()">+ Add task</button>
         <div id="add-task-row" class="add-row" style="display:none;">
           <input type="text" id="new-task-name" placeholder="Task name">
           <button class="btn-primary" onclick="submitTask()">Add</button>
@@ -49,6 +49,11 @@
 
         <div id="goal-card" class="goal-card-wrap"></div>
       </section>
+    </div>
+    <div class="lock-banner" id="lock-banner" style="display:none;">
+      <span class="lock-icon">🔒</span>
+      <span>This planner is locked.</span>
+      <span class="lock-sub">Christmas 2026 is done — kept exactly as it was, nothing editable.</span>
     </div>
   </main>
 </div>
