@@ -119,8 +119,12 @@ from (values
   ('Brussels sprouts', '🥦', 4),
   ('Creamed spinach', '🥬', 5),
   ('Stuffing muffins', '🧁', 6),
-  ('Bajan rum punch', '🍹', 7),
-  ('Apple fizz mocktail', '🍏', 8)
+  ('Bajan rum punch', '🍹', 7)
+  -- 'Apple fizz mocktail' (sort_order 8) deliberately removed from this
+  -- seed list — it was renamed in the app to 'Sparkling Honeycrisp Sorrel
+  -- Punch'. Leaving the old name here would let a future re-run of this
+  -- file reseed a duplicate 0%-progress dish under the old name, since
+  -- the `where not exists` guard below only checks by exact name.
 ) as v(name, emoji, sort_order)
 where not exists (select 1 from xmas_dinner.dishes d where d.name = v.name);
 
