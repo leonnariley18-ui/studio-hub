@@ -170,6 +170,23 @@ body {
 }
 .dish-bars { display: flex; gap: 6px; }
 .bar-track { flex: 1; height: 5px; background: #EADCC4; border-radius: 3px; }
+
+/* Whole-app lock banner — shared across all 4 pages. */
+.lock-banner {
+  background: repeating-linear-gradient(135deg, var(--pine) 0 14px, #16281F 14px 28px);
+  color: var(--cream);
+  border-radius: 14px;
+  padding: 14px 20px;
+  margin: 20px 40px 0 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 14px 'DM Sans', sans-serif;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+}
+.lock-banner .lock-icon { font-size: 20px; }
+.lock-banner .lock-sub { font-weight: 500; opacity: 0.85; margin-left: 4px; }
+.theme-toggle.app-locked, .theme-toggle-phone.app-locked { opacity: 0.55; }
 .bar-fill { height: 5px; border-radius: 3px; }
 .bar-fill.bought { background: var(--gold); }
 .bar-fill.done { background: #2F5D50; }
@@ -225,6 +242,7 @@ body {
 .owner-row { margin-top: 12px; display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 700; color: var(--text); }
 .owner-btn { border: 0; border-radius: 999px; padding: 7px 14px; background: var(--cream); color: var(--pine); font: 700 14px 'DM Sans', sans-serif; cursor: pointer; }
 .owner-btn.active { background: var(--terracotta); color: var(--cream); box-shadow: 0 3px 0 #7A2E1E; }
+.owner-btn:disabled { cursor: default; opacity: 0.85; }
 
 .dish-progress-card { width: 300px; background: var(--cream); color: var(--pine); border-radius: 18px; padding: 16px 18px; box-shadow: 0 4px 0 #8AAA9D; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
 .progress-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
@@ -476,6 +494,7 @@ body {
      and cost more than they're worth at this size, so they're dropped entirely. */
   .shopping-main, .timelines-main { padding-top: 16px !important; }
   .shop-ornaments, .shop-gifts-img, .tl-lights-wrap { display: none; }
+  .lock-banner { margin: 16px 16px 0; padding: 12px 14px; font-size: 13px; }
 
   /* Home: single column, no tree, fireplace becomes a soft banner behind the greeting */
   .main-grid { display: block; padding: 16px 16px 24px !important; }

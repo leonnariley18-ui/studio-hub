@@ -15,6 +15,7 @@
   const DINNER_DATE = new Date(2026, 11, 25); // Dec 25, 2026, per the spec
 
   let dishes = [];
+  let appLocked = false;
 
   // ---------- Boot ----------
   document.addEventListener('DOMContentLoaded', () => {
@@ -28,18 +29,19 @@
       document.getElementById('sleeps-headline').textContent = 'Not connected to Supabase.';
       return;
     }
-    const { data, error } = await supabase
-      .from('dishes')
-      .select('*, ingredients(*), tasks(*)')
-      .order('sort_order');
+    const [dishRes, settingsRes] = await Promise.all([
+      supabase.from('dishes').select('*, ingredients(*), tasks(*)').order('sort_order'),
+      supabase.from('app_settings').select('locked').eq('id', 1).maybeSingle()
+    ]);
 
-    if (error) {
+    if (dishRes.error) {
       document.getElementById('sleeps-headline').textContent = 'Could not load dishes.';
-      showToast('Load failed: ' + error.message);
+      showToast('Load failed: ' + dishRes.error.message);
       return;
     }
 
-    dishes = data || [];
+    dishes = dishRes.data || [];
+    appLocked = !!(settingsRes.data && settingsRes.data.locked);
     renderAll();
   }
 
@@ -48,6 +50,15 @@
     renderStatsLine();
     renderDishGrid();
     renderReadyToDo();
+    renderLockBanner();
+  }
+
+  function renderLockBanner() {
+    const el = document.getElementById('lock-banner');
+    if (el) el.style.display = appLocked ? 'flex' : 'none';
+    document.querySelectorAll('.theme-toggle, .theme-toggle-phone').forEach(btn => {
+      btn.classList.toggle('app-locked', appLocked);
+    });
   }
 
   // ---------- Headline ----------

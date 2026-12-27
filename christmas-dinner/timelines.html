@@ -31,12 +31,18 @@
 
     <div class="tl-header">
       <h1>Timelines</h1>
-      <button class="add-dashed-btn laptop-only" onclick="openNewTimelineModal()">+ New timeline</button>
+      <button class="add-dashed-btn laptop-only" id="new-timeline-btn" onclick="openNewTimelineModal()">+ New timeline</button>
     </div>
 
     <div class="tl-layout">
       <div id="tl-list" class="tl-list"></div>
       <div id="tl-detail" class="tl-detail"></div>
+    </div>
+
+    <div class="lock-banner" id="lock-banner" style="display:none;">
+      <span class="lock-icon">🔒</span>
+      <span>This planner is locked.</span>
+      <span class="lock-sub">Christmas 2026 is done — kept exactly as it was, nothing editable.</span>
     </div>
   </main>
 </div>

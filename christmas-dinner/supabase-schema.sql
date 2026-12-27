@@ -158,6 +158,20 @@ create policy "anon full access" on xmas_dinner.ingredients for all using (true)
 create policy "anon full access" on xmas_dinner.tasks for all using (true) with check (true);
 create policy "anon full access" on xmas_dinner.timeline_items for all using (true) with check (true);
 
+-- ---------- App settings (single-row: the whole-planner lock) ----------
+
+create table if not exists xmas_dinner.app_settings (
+  id int primary key default 1,
+  locked boolean not null default false,
+  constraint app_settings_singleton check (id = 1)
+);
+insert into xmas_dinner.app_settings (id, locked) values (1, false)
+  on conflict (id) do nothing;
+alter table xmas_dinner.app_settings enable row level security;
+drop policy if exists "anon full access" on xmas_dinner.app_settings;
+create policy "anon full access" on xmas_dinner.app_settings for all using (true) with check (true);
+grant all on xmas_dinner.app_settings to anon, authenticated;
+
 grant usage on schema xmas_dinner to anon, authenticated;
 grant all on all tables in schema xmas_dinner to anon, authenticated;
 alter default privileges in schema xmas_dinner grant all on tables to anon, authenticated;

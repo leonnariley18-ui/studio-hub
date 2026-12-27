@@ -10,7 +10,7 @@ Leonna's personal dashboard for active apps, Claude projects, linked docs, and f
 | `config.js` | Supabase project URL + anon key |
 | `supabase-schema.sql` | One-time schema setup — run in the Supabase SQL editor |
 | `fitness-hq/` | The original Fitness HQ app suite (workout logger, yoga coach, meal plans, etc.) — back up and running after some dormant months, content refresh in progress |
-| `christmas-dinner/` | Christmas Dinner Planner — cozy-town planning app for Dec 25 dinner. Fully built: dish pages with ingredients/tasks/a locking goal, a shopping list groupable by dish or store, timelines (checklist or run-of-show) with drag-reorder and dependency locking, print-friendly templates, a phone layout, and a day/night toggle. |
+| `christmas-dinner/` | Christmas Dinner Planner — cozy-town planning app for Dec 25 dinner. 🎄 Completed Dec 25, 2026, and now locked as a read-only keepsake — dish pages with ingredients/tasks/a locking goal, a shopping list groupable by dish or store, timelines (checklist or run-of-show) with drag-reorder and dependency locking, print-friendly templates, a phone layout, and a day/night toggle, all kept exactly as they were on the day. Live link still works, just nothing editable anymore. |
 
 ## One-time Supabase setup
 
